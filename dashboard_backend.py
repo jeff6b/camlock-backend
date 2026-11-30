@@ -1,6 +1,6 @@
-# dashboard_backend.py (patched
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional
 import psycopg2
@@ -11,6 +11,14 @@ import pathlib
 from datetime import datetime, timedelta, timezone
 
 app = FastAPI(title="Vile Dashboard")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origin_regex=r".*",
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 BASE_DIR = pathlib.Path(__file__).parent
 DASHBOARD_HTML_PATH = BASE_DIR / "dashboard.html"
@@ -34,6 +42,10 @@ def get_db():
 
 def _now() -> str:
     return datetime.now().isoformat()
+
+
+def _sid(request: Request) -> Optional[str]:
+    return request.headers.get("x-session-id") or request.cookies.get("session_id")
 
 
 def _expired(exp_iso: Optional[str]) -> bool:
@@ -60,7 +72,7 @@ def _resolve_session(cur, session_id: Optional[str]):
 
 
 def _require_license(cur, request: Request) -> str:
-    session_id = request.cookies.get("session_id")
+    session_id = _sid(request)
     lic_key = _resolve_session(cur, session_id)
     if not lic_key:
         raise HTTPException(status_code=401, detail="Not authenticated")
@@ -232,6 +244,7 @@ async def login(request: Request, data: LicenseLogin):
             "license_key": lic_key,
             "expires_at": exp,
             "hwid_resets": hwid_resets or 0,
+            "session_id": session_id,
         })
         resp.set_cookie("session_id", session_id, httponly=True, max_age=2592000, samesite="lax")
         resp.set_cookie("license_key", lic_key, httponly=True, max_age=2592000, samesite="lax")
@@ -246,7 +259,7 @@ async def login(request: Request, data: LicenseLogin):
 
 @app.get("/api/me")
 async def me(request: Request):
-    session_id = request.cookies.get("session_id")
+    session_id = _sid(request)
     if not session_id:
         return {"authenticated": False}
     db = get_db()
@@ -282,7 +295,7 @@ async def me(request: Request):
 
 @app.post("/api/logout")
 async def logout(request: Request):
-    session_id = request.cookies.get("session_id")
+    session_id = _sid(request)
     if session_id:
         try:
             db = get_db()
