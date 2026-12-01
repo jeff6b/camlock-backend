@@ -321,6 +321,8 @@
             camlock: { closest_part: true, smoothing: 0.12, fov_enabled: true, fov_unlock: false, max_distance: 500.0, keybind: 'q', mode: 'toggle' },
             triggerbot: { enabled: true, keybind: 'x', delay: 0, hitchance: 100, switch_delay: 0.35, mode: 'Hold', hit_mode: 'Humanoid', radius: 3, max_distance: 500, low_hp_air_only: false },
             checks: { unlockondeath: true, self_death: true },
+            aimassist: { enabled: true, keybind: 'e', target_keybind: 't', strength: 50 },
+            outline_esp: { enabled: false, color: [255,255,255,255] },
             streamproof: false,
             startup: false,
             indicator: { enabled: true, text: 'vile.cc', font_size: 12, color: [255,255,255,255] }
@@ -333,6 +335,20 @@
                 else o[k] = b[k];
             }
             return o;
+        }
+        function normalize(c) {
+            const cl = (v, a, b, d) => { v = Number(v); return isNaN(v) ? d : Math.max(a, Math.min(b, v)); };
+            const col = (a, d) => Array.isArray(a) && a.length >= 3 ? [0,1,2,3].map(i => Math.round(cl(a[i], 0, 255, d[i]))) : d.slice();
+            const key = (k, d) => typeof k === 'string' ? k.toLowerCase() : d;
+            const aa = c.aimassist = {...DEFAULTS.aimassist, ...(c.aimassist || {})};
+            aa.enabled = !!aa.enabled;
+            aa.keybind = key(aa.keybind, 'e');
+            aa.target_keybind = key(aa.target_keybind, 't');
+            aa.strength = cl(aa.strength, 0, 100, 50);
+            const o = c.outline_esp = {...DEFAULTS.outline_esp, ...(c.outline_esp || {})};
+            o.enabled = !!o.enabled;
+            o.color = col(o.color, [255,255,255,255]);
+            return c;
         }
         function getPath(o, p) { return p.split('.').reduce((a,k)=>a?a[k]:undefined, o); }
         function setPath(o, p, v) { const s = p.split('.'); let c = o; for (let i=0;i<s.length-1;i++){ if(!c[s[i]]||typeof c[s[i]]!=='object')c[s[i]]={}; c=c[s[i]]; } c[s[s.length-1]]=v; }
@@ -562,9 +578,14 @@
                     ['visuals.labels.enabled','tg','Labels'],
                     ['visuals.labels.username','tg','Username'],
                     ['visuals.labels.distance','tg','Distance'],
+                    ['','help','Labels show even when the bounding box is off. Usernames turn red for the player currently locked.'],
                 ]],
                 ['Visuals', [
                     ['visuals.enabled','tg','Enabled'],
+                ]],
+                ['Outline ESP', [
+                    ['outline_esp.enabled','tg','Enabled'],
+                    ['outline_esp.color','col','Color'],
                 ]],
                 ['Indicator', [
                     ['indicator.enabled','tg','Enabled'],
@@ -598,6 +619,17 @@
                     ['triggerbot.low_hp_air_only','tg','Low HP air only'],
                 ]],
             ],
+            aimassist: [
+                ['General', [
+                    ['aimassist.enabled','tg','Enabled'],
+                    ['aimassist.keybind','key','Keybind'],
+                    ['aimassist.target_keybind','key','Target keybind'],
+                    ['','help','Camera slows while your crosshair is on an enemy. Target keybind: press over a player to affect only them; press on empty space to clear.'],
+                ]],
+                ['Aim', [
+                    ['aimassist.strength','sl','Strength',0,100,1,''],
+                ]],
+            ],
             camlock: [
                 ['General', [
                     ['camlock.closest_part','tg','Closest part'],
@@ -616,7 +648,7 @@
                 ]],
             ],
         };
-        const NAMES = { visuals: 'Visuals', triggerbot: 'Triggerbot', camlock: 'Camlock' };
+        const NAMES = { visuals: 'Visuals', triggerbot: 'Triggerbot', camlock: 'Camlock', aimassist: 'Aim assist' };
 
         let cur = 'visuals', saveTimer = null;
         function save() {
@@ -652,7 +684,9 @@
             r.className = 'it';
             const [path, type, label, ...args] = it;
             const val = getPath(CONFIG, path);
-            if (type === 'tg') {
+            if (type === 'help') {
+                r.innerHTML = `<span style="color:var(--faint);font-size:11px;line-height:1.5">${label}</span>`;
+            } else if (type === 'tg') {
                 r.innerHTML = `<span>${label}</span><div class="tg ${val?'on':''}"></div>`;
                 r.style.cursor = 'pointer';
                 r.onclick = () => {
@@ -796,7 +830,7 @@
             $('cx').onclick = closeM;
             $('ld').onclick = async () => {
                 const data = isPub ? c.config_data : c.data;
-                CONFIG = deepMerge(DEFAULTS, data || {});
+                CONFIG = normalize(deepMerge(DEFAULTS, data || {}));
                 save(); render(); closeM(); toast(c.name + ' loaded');
                 await logActivity('config_loaded', c.name);
             };
@@ -877,7 +911,7 @@
         };
 
         async function bootApp() {
-            CONFIG = deepMerge(DEFAULTS, await api.get('/api/config') || {});
+            CONFIG = normalize(deepMerge(DEFAULTS, await api.get('/api/config') || {}));
             sp = !!CONFIG.streamproof;
             $('spS').textContent = sp ? 'On' : 'Off';
             if (sp) $('sSp').classList.add('on');
