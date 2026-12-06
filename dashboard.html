@@ -650,6 +650,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
       var me = res[0] || {};
       if (me.authenticated) renderLic(me.expires_at);
       if (me.client_id != null) store.set("vile_cid", me.client_id);
+      if (me.session_token) store.set("vile_stok", me.session_token);
       CONFIG = normalize(deepMerge(DEFAULTS, res[1] && !res[1].detail ? res[1] : {}));
       return !!me.authenticated;
     });
@@ -1012,6 +1013,11 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
   function loadProfiles() {
     return cpost("/api/client/profiles", {}).then(function (r) {
       var list = (r && r.profiles) || [];
+      list.forEach(function (p) {
+        var ws = p.weapons || {}, clean = {}, k;
+        for (k in ws) clean[k.replace(/[\[\]]/g, "").trim().toLowerCase()] = ws[k];
+        p.weapons = clean;
+      });
       list.sort(function (a, b) { return (Date.parse(b.updated_at) || 0) - (Date.parse(a.updated_at) || 0); });
       REC.list = list;
       renderRec();
