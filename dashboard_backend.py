@@ -261,6 +261,7 @@ async def login(request: Request, data: LicenseLogin):
             "INSERT INTO activity (license_key, action, detail, created_at) VALUES (%s, %s, %s, %s)",
             (lic_key, "login", None, _now()),
         )
+        creds = _client_creds(cur, lic_key)
         db.commit()
         db.close()
 
@@ -270,6 +271,8 @@ async def login(request: Request, data: LicenseLogin):
             "expires_at": exp,
             "hwid_resets": hwid_resets or 0,
             "session_id": session_id,
+            "client_id": str(creds[0]) if creds else None,
+            "session_token": creds[1] if creds else None,
         })
         resp.set_cookie("session_id", session_id, httponly=True, max_age=2592000, samesite="lax")
         resp.set_cookie("license_key", lic_key, httponly=True, max_age=2592000, samesite="lax")
@@ -280,6 +283,16 @@ async def login(request: Request, data: LicenseLogin):
         try: db.close()
         except: pass
         raise HTTPException(status_code=500, detail=f"login failed: {e}")
+
+
+def _client_creds(cur, lic_key: str):
+    cur.execute(
+        """SELECT client_id, session_token FROM clients
+           WHERE license_key=%s AND authenticated
+           ORDER BY client_id DESC LIMIT 1""",
+        (lic_key,),
+    )
+    return cur.fetchone()
 
 
 @app.get("/api/me")
@@ -299,11 +312,14 @@ async def me(request: Request):
             (lic_key,),
         )
         row = cur.fetchone()
+        creds = None
+        if row:
+            creds = _client_creds(cur, row[0])
         db.close()
         if not row:
             return {"authenticated": False}
         lic_key, hwid, resets, active, exp, created = row
-        return {
+        out = {
             "authenticated": True,
             "license_key": lic_key,
             "hwid": hwid,
@@ -312,6 +328,10 @@ async def me(request: Request):
             "created_at": created,
             "active": active,
         }
+        if creds:
+            out["client_id"] = str(creds[0])
+            out["session_token"] = creds[1]
+        return out
     except Exception:
         try: db.close()
         except: pass
