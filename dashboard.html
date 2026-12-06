@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sign in to Vile</title>
+<title>Sign in</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -319,7 +319,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
 .recbtn:disabled { opacity: .4; cursor: default; }
 .recnote { font-size: 12px; color: #5d5964; line-height: 1.45; max-width: 430px; }
 .reclist { display: grid; }
-.rp { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 13px 0; border-top: 1px solid rgba(255,255,255,.05); }
+.rp { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 13px 0; border-top: 1px solid rgba(255,255,255,.05); cursor: pointer; }
 .rp:first-child { border-top: 0; margin-top: 8px; }
 .rpn { font: 600 13.5px var(--body); }
 .rpt { display: inline-block; margin-left: 7px; font: 600 10px var(--body); color: #d96a73; border: 1px solid rgba(217,106,115,.35); border-radius: 4px; padding: 1px 5px; vertical-align: 1px; }
@@ -337,19 +337,19 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
 <body>
 <div class="bgfx" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><div class="dots"></div></div>
 <canvas id="type" aria-hidden="true"></canvas>
-<header>vile<i>.</i></header>
+<header><i style="color:var(--red);font-style:normal">.</i></header>
 
 <main>
   <div class="stack" id="stack">
     <section class="form">
-      <h1>vile</h1>
+      <h1>Sign in</h1>
 
       <div class="alert" id="alert" role="alert"></div>
 
       <form id="login" novalidate>
         <div class="field">
           <div class="row"><label for="key">License key</label></div>
-          <input id="key" type="text" placeholder="VILE-XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="key-msg" required>
+          <input id="key" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="key-msg" required>
           <p class="msg" id="key-msg"></p>
         </div>
 
@@ -372,7 +372,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
 
 <div class="dash" id="dash">
   <div class="dwrap">
-    <div class="dtop"><div class="dlogo">vile<i>.</i></div></div>
+    <div class="dtop"><div class="dlogo"><i style="color:var(--red);font-style:normal">.</i></div></div>
     <div class="dtabs" id="dtabs">
       <button class="on" data-t="stats">Statistics</button>
       <button data-t="main">Main</button>
@@ -415,7 +415,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
         <div class="recprog" id="recBar"><i></i></div>
         <div class="recbar">
           <button class="recbtn" id="recCal">Calibrate</button>
-          <span class="recnote">Shoot with every gun you want recorded. One session covers them all and finishes itself at 40 clicks (10+ per weapon). The triggerbot pauses while it runs, then fires with your timings.</span>
+          <span class="recnote">Shoot with every gun you want recorded. It finishes itself once revolver, tactical shotgun and double-barrel each have steady timing (12+ clicks, less jitter the better) — click a saved profile to see its numbers. The triggerbot pauses while it runs, then fires with your timings.</span>
         </div>
         <div id="recList" class="reclist"></div>
       </div>
@@ -580,7 +580,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
   var wEl = $("welcome"), dEl = $("dash");
 
   function startWelcome() {
-    var words = "welcome to vile".split(" "), n = 0, html = "";
+    var words = "welcome back".split(" "), n = 0, html = "";
     words.forEach(function (w, wi) {
       html += '<span class="wd">' + w.split("").map(function (c) { return '<span class="ch" style="--i:' + (n++) + '">' + c + "</span>"; }).join("");
       if (wi === words.length - 1) html += '<span class="ch" style="--i:' + (n++) + '"><i>.</i></span>';
@@ -960,8 +960,8 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
   $("sBoot").onclick = function () { CONFIG.startup = !CONFIG.startup; renderShort(); save(); cmd(CONFIG.startup ? "startup_on" : "startup_off"); };
 
   /* ---- click recorder ---- */
-  var PER_W = 10, TOTAL = 40;
-  var REC = { list: [], status: null, beat: 0, poll: null, done: false };
+  var PER_W = 10, MIN_EACH = 12;
+  var REC = { list: [], status: null, beat: 0, poll: null, done: false, open: false };
   function recFresh() { return !!REC.beat && Date.now() - REC.beat < 5000; }
   function rms(v) { return v == null || isNaN(v) ? "\u2013" : Math.round(v * 1000) + "ms"; }
   function ago(t) {
@@ -975,14 +975,15 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
   function pid(p) { return p.id != null ? p.id : p.name; }
 
   function renderRec() {
-    var fresh = recFresh(), s = REC.status, live = $("recLive"), bar = $("recBar");
-    $("recCal").disabled = fresh && !REC.done;
-    if (s && (fresh || REC.done)) {
-      var w = s.weapons || {}, parts = Object.keys(w).map(function (k) { return k + " " + (w[k] || 0) + "/" + PER_W; });
-      live.textContent = (parts.length ? parts.join(" \u00b7 ") : "listening\u2026") + (REC.done ? " \u00b7 done" : "");
+    var s = REC.status, live = $("recLive"), bar = $("recBar");
+    var showing = REC.open || REC.done || recFresh();
+    $("recCal").disabled = showing && !REC.done;
+    if (s && showing) {
+      var w = s.weapons || {}, parts = Object.keys(w).map(function (k) { return k + " " + (w[k] || 0) + "/" + MIN_EACH; });
+      live.textContent = (parts.length ? parts.join(" \u00b7 ") : "listening\u2026") + (REC.done ? " \u00b7 done" : " \u00b7 recording");
       live.classList.toggle("fin", REC.done);
       bar.classList.add("on");
-      bar.firstChild.style.width = (REC.done ? 100 : Math.min(100, ((s.samples || 0) / TOTAL) * 100)) + "%";
+      bar.firstChild.style.width = (REC.done ? 100 : Math.min(95, ((s.samples || 0) / 36) * 100)) + "%";
     } else {
       live.textContent = "";
       live.classList.remove("fin");
@@ -1021,12 +1022,13 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     cpost("/api/client/profiles/status", {}).then(function (r) {
       var s = r && (r.status || (r.weapons || r.samples != null || r.active != null || r.done != null ? r : null));
       if (s) {
-        if (s.active) REC.beat = Date.now();
+        if (s.active) { REC.open = true; REC.done = false; REC.beat = Date.now(); }
         REC.status = s;
-        if (s.done && !REC.done) {
+        if (s.done && REC.open) {
+          REC.open = false;
           REC.done = true;
           REC.beat = Date.now();
-          dtoast(s.timed_out ? "Calibration timed out" : "Calibration finished");
+          dtoast("Calibration finished");
           loadProfiles();
           cmd("profiles_refresh");
         }
@@ -1043,9 +1045,9 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
   function recStop() { if (REC.poll) { clearInterval(REC.poll); REC.poll = null; } }
 
   $("recCal").onclick = function () {
-    if (recFresh() && !REC.done) return;
+    if ((REC.open || recFresh()) && !REC.done) return;
     REC.status = { weapons: {}, samples: 0, active: true, done: false };
-    REC.beat = Date.now(); REC.done = false;
+    REC.open = true; REC.beat = Date.now(); REC.done = false;
     renderRec();
     cmd("calibrate", "Calibrating \u2014 shoot with your guns");
   };
@@ -1077,11 +1079,35 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     }).catch(function () { dtoast("Can\u2019t reach server"); });
   }
 
+  function openRecView(p) {
+    var ws = p.weapons || {}, ks = Object.keys(ws).sort();
+    var body = ks.length ? ks.map(function (k) {
+      var d = ws[k] || {};
+      return '<div style="margin:14px 0 4px;font:600 12px var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.04em">' + esc(k) + "</div>" +
+        '<div class="it"><span>Avg gap between shots</span><b>' + rms(d.avg_interval) + "</b></div>" +
+        '<div class="it"><span>Gap range</span><b>' + rms(d.min_interval) + " \u2013 " + rms(d.max_interval) + "</b></div>" +
+        '<div class="it"><span>Gap jitter (\u00b1std)</span><b>' + rms(d.std_interval) + "</b></div>" +
+        '<div class="it"><span>Avg hold</span><b>' + rms(d.avg_hold) + "</b></div>" +
+        '<div class="it"><span>Hold range</span><b>' + rms(d.min_hold) + " \u2013 " + rms(d.max_hold) + "</b></div>" +
+        '<div class="it"><span>Hold jitter (\u00b1std)</span><b>' + rms(d.std_hold) + "</b></div>" +
+        '<div class="it"><span>Clicks recorded</span><b>' + (d.clicks || 0) + "</b></div>";
+    }).join("") : '<p>No weapons recorded.</p>';
+    openM('<div class="mh"><b>' + esc(p.name || "Profile") + '</b><button class="x" id="cx">\u2715</button></div>' +
+      '<p style="margin-bottom:2px">' + (p.clicks || 0) + " clicks total" +
+      (p.updated_at ? " \u00b7 " + ago(p.updated_at) : "") +
+      (p.timed_out ? " \u00b7 closed on timeout, partial data" : "") + "</p>" + body +
+      '<div class="btns"><button id="no">Close</button><button class="p" id="use">Load</button></div>');
+    $("cx").onclick = $("no").onclick = closeM;
+    $("use").onclick = function () { closeM(); cmd("profile_use", "Loaded " + (p.name || "profile"), p.name); };
+  }
+
   $("recList").addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-a]"); if (!b) return;
-    var row = b.closest(".rp"); if (!row) return;
+    var b = e.target.closest("button[data-a]");
+    var row = e.target.closest(".rp");
+    if (!row) return;
     var p = REC.list.filter(function (x) { return String(pid(x)) === row.dataset.id; })[0];
     if (!p) return;
+    if (!b) { openRecView(p); return; }
     var a = b.dataset.a;
     if (a === "use") cmd("profile_use", "Loaded " + (p.name || "profile"), p.name);
     else if (a === "rename") recRename(p);
