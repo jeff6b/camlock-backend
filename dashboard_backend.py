@@ -140,6 +140,18 @@ def _ensure_tables():
             last_used TEXT)""")
         cur.execute("CREATE INDEX IF NOT EXISTS idx_quick_tokens_license ON quick_tokens(license_key)")
         cur.execute("CREATE INDEX IF NOT EXISTS idx_quick_tokens_token ON quick_tokens(token)")
+        cur.execute("""CREATE TABLE IF NOT EXISTS click_profiles (
+            id SERIAL PRIMARY KEY,
+            license_key TEXT NOT NULL,
+            name TEXT NOT NULL,
+            data TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL)""")
+        cur.execute("CREATE INDEX IF NOT EXISTS idx_click_profiles_license ON click_profiles(license_key, updated_at DESC)")
+        cur.execute("""CREATE TABLE IF NOT EXISTS calibration_status (
+            license_key TEXT PRIMARY KEY,
+            data TEXT NOT NULL,
+            updated_at TEXT NOT NULL)""")
         db.commit()
         db.close()
     except Exception:
@@ -170,6 +182,19 @@ class ClientCfgSave(ClientCfgReq):
 
 class ClientLoadCfg(ClientCfgReq):
     config_name: str
+
+class ClientProfileSave(ClientCfgReq):
+    profile: dict
+
+class ClientProfileDelete(ClientCfgReq):
+    profile_id: Optional[str] = None
+    profile_name: Optional[str] = None
+
+class ClientProfileStatus(ClientCfgReq):
+    weapons: Optional[dict] = None
+    samples: Optional[int] = None
+    active: Optional[bool] = None
+    done: Optional[bool] = None
 
 class QuickCmdToken(BaseModel):
     token: str
@@ -429,6 +454,184 @@ async def client_load_config(data: ClientLoadCfg):
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@app.post("/api/client/profiles")
+async def client_list_profiles(data: ClientCfgReq):
+    db = get_db()
+    cur = db.cursor()
+    try:
+        key = _validate_client(cur, (data.client_id or "").strip(), (data.session_token or "").strip())
+        cur.execute(
+            """SELECT id, name, data, created_at, updated_at
+               FROM click_profiles WHERE license_key=%s
+               ORDER BY updated_at DESC""",
+            (key,),
+        )
+        rows = cur.fetchall()
+        db.close()
+        out = []
+        for pid_, name, data_json, created, updated in rows:
+            try:
+                doc = json.loads(data_json) if data_json else {}
+            except Exception:
+                doc = {}
+            if not isinstance(doc, dict):
+                continue
+            doc["id"] = pid_
+            doc["name"] = name
+            doc["created_at"] = created
+            doc["updated_at"] = updated
+            out.append(doc)
+        return {"profiles": out}
+    except HTTPException:
+        try: db.close()
+        except: pass
+        raise
+    except Exception as e:
+        try: db.close()
+        except: pass
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/api/client/profiles/save")
+async def client_save_profile(data: ClientProfileSave):
+    db = get_db()
+    cur = db.cursor()
+    try:
+        key = _validate_client(cur, (data.client_id or "").strip(), (data.session_token or "").strip())
+        prof = dict(data.profile or {})
+        if not isinstance(prof.get("weapons"), dict) or not prof.get("weapons"):
+            raise HTTPException(status_code=400, detail="profile.weapons must be a non-empty object")
+        now = _now()
+        raw_id = prof.pop("id", None)
+        name = str(prof.pop("name", "") or "").strip()
+        created = prof.pop("created_at", None)
+        prof.pop("updated_at", None)
+        payload = json.dumps(prof)
+
+        row = None
+        if raw_id is not None:
+            try:
+                cur.execute("SELECT id, name, created_at FROM click_profiles WHERE id=%s AND license_key=%s",
+                            (int(raw_id), key))
+                row = cur.fetchone()
+            except (TypeError, ValueError):
+                row = None
+        if row is None and name:
+            cur.execute("SELECT id, name, created_at FROM click_profiles WHERE license_key=%s AND name=%s",
+                        (key, name[:60]))
+            row = cur.fetchone()
+        if row:
+            keep_name = name or row[1]
+            cur.execute("UPDATE click_profiles SET name=%s, data=%s, updated_at=%s WHERE id=%s",
+                        (keep_name, payload, now, row[0]))
+            out_id = row[0]
+        else:
+            if not name:
+                name = datetime.now().strftime("Recording %b %d %H:%M")
+            cur.execute(
+                """INSERT INTO click_profiles (license_key, name, data, created_at, updated_at)
+                   VALUES (%s, %s, %s, %s, %s) RETURNING id""",
+                (key, name[:60], payload, str(created or now), now),
+            )
+            out_id = cur.fetchone()[0]
+        cur.execute(
+            "INSERT INTO activity (license_key, action, detail, created_at) VALUES (%s, %s, %s, %s)",
+            (key, "profile_saved", None, now),
+        )
+        db.commit()
+        db.close()
+        return {"success": True, "id": out_id}
+    except HTTPException:
+        try: db.close()
+        except: pass
+        raise
+    except Exception as e:
+        try: db.close()
+        except: pass
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/api/client/profiles/delete")
+async def client_delete_profile(data: ClientProfileDelete):
+    db = get_db()
+    cur = db.cursor()
+    try:
+        key = _validate_client(cur, (data.client_id or "").strip(), (data.session_token or "").strip())
+        deleted = 0
+        pid_raw = (data.profile_id or "").strip()
+        pname = (data.profile_name or "").strip()
+        if pid_raw:
+            try:
+                cur.execute("DELETE FROM click_profiles WHERE id=%s AND license_key=%s", (int(pid_raw), key))
+                deleted = cur.rowcount
+            except (TypeError, ValueError):
+                deleted = 0
+        if not deleted and pname:
+            cur.execute("DELETE FROM click_profiles WHERE license_key=%s AND name=%s", (key, pname))
+            deleted = cur.rowcount
+        cur.execute(
+            "INSERT INTO activity (license_key, action, detail, created_at) VALUES (%s, %s, %s, %s)",
+            (key, "profile_deleted", pname[:60] or None, _now()),
+        )
+        db.commit()
+        db.close()
+        return {"success": True, "deleted": deleted}
+    except HTTPException:
+        try: db.close()
+        except: pass
+        raise
+    except Exception as e:
+        try: db.close()
+        except: pass
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/api/client/profiles/status")
+async def client_profile_status(data: ClientProfileStatus):
+    db = get_db()
+    cur = db.cursor()
+    try:
+        key = _validate_client(cur, (data.client_id or "").strip(), (data.session_token or "").strip())
+        pushing = (data.weapons is not None or data.samples is not None
+                   or data.active is not None or data.done is not None)
+        if pushing:
+            payload = json.dumps({
+                "weapons": data.weapons or {},
+                "samples": data.samples or 0,
+                "active": bool(data.active),
+                "done": bool(data.done),
+            })
+            cur.execute(
+                """INSERT INTO calibration_status (license_key, data, updated_at)
+                   VALUES (%s, %s, %s)
+                   ON CONFLICT (license_key) DO UPDATE
+                     SET data = EXCLUDED.data, updated_at = EXCLUDED.updated_at""",
+                (key, payload, _now()),
+            )
+            db.commit()
+            db.close()
+            return {"success": True}
+        cur.execute("SELECT data, updated_at FROM calibration_status WHERE license_key=%s", (key,))
+        row = cur.fetchone()
+        db.close()
+        if not row:
+            return {"status": None}
+        try:
+            status = json.loads(row[0])
+        except Exception:
+            status = {}
+        status["updated_at"] = row[1]
+        return {"status": status}
+    except HTTPException:
+        try: db.close()
+        except: pass
+        raise
+    except Exception as e:
+        try: db.close()
+        except: pass
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 @app.post("/api/command")
 async def enqueue_command(request: Request, data: CommandBody):
     if not data.action:
@@ -446,6 +649,8 @@ async def enqueue_command(request: Request, data: CommandBody):
             "INSERT INTO activity (license_key, action, detail, created_at) VALUES (%s, %s, %s, %s)",
             (lic_key, data.action[:40], (data.detail or "")[:120] or None, _now()),
         )
+        if data.action.strip().lower() == "calibrate":
+            cur.execute("DELETE FROM calibration_status WHERE license_key=%s", (lic_key,))
         db.commit()
         db.close()
         return {"success": True}
