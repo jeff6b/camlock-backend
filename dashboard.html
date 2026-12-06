@@ -74,7 +74,6 @@ form .primary { transition: background .4s, color .4s; }
 .welcome h2 { font: 800 clamp(34px, 9vw, 68px)/1 var(--display); letter-spacing: -.045em; color: #d4d3d8; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .28em; padding: 0 20px; text-align: center; }
 .wd { display: inline-flex; }
 .ch { display: inline-block; opacity: 0; animation: ch 1.2s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: calc(var(--i) * 60ms); }
-.welcome h2 i { font-style: normal; color: var(--red); }
 @keyframes ch { from { opacity: 0; filter: blur(14px); transform: translateY(18px) scale(1.1); } to { opacity: 1; filter: blur(0); transform: none; } }
 .prog { width: min(230px, 62vw); display: grid; gap: 11px; opacity: 0; transform: translateY(6px); transition: opacity .9s, transform .9s; }
 .welcome.loading .prog { opacity: 1; transform: none; }
@@ -87,9 +86,6 @@ form .primary { transition: background .4s, color .4s; }
 .dash.on { opacity: 1; pointer-events: auto; }
 .dwrap { max-width: 980px; margin: 0 auto; padding: calc(22px + env(safe-area-inset-top, 0px)) 22px calc(30px + env(safe-area-inset-bottom, 0px)); transform: translateY(10px); transition: transform 1.6s cubic-bezier(.2,.7,.2,1) 1.2s; }
 .dash.on .dwrap { transform: none; }
-.dtop { margin-bottom: 16px; }
-.dlogo { font: 800 28px/1 var(--display); letter-spacing: -.04em; }
-.dlogo i { color: var(--red); font-style: normal; }
 .dtabs { display: flex; gap: 24px; border-bottom: 1px solid rgba(255,255,255,.07); margin-bottom: 18px; }
 .dtabs button { background: none; border: 0; color: var(--muted); font: 600 14px var(--body); padding: 10px 0 12px; cursor: pointer; position: relative; transition: color .2s; }
 .dtabs button:hover, .dtabs button.on { color: var(--text); }
@@ -317,26 +313,25 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
 .recbtn { height: 38px; padding: 0 18px; border-radius: 8px; border: 1px solid rgba(255,255,255,.12); background: none; color: var(--text); font: 600 13px var(--body); cursor: pointer; transition: background .2s, opacity .2s; flex: none; }
 .recbtn:hover:not(:disabled) { background: rgba(255,255,255,.06); }
 .recbtn:disabled { opacity: .4; cursor: default; }
-.recnote { font-size: 12px; color: #5d5964; line-height: 1.45; max-width: 460px; }
 .reclist { display: grid; gap: 8px; margin-top: 12px; }
 .rp { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid rgba(255,255,255,.06); border-radius: 10px; background: rgba(255,255,255,.02); }
 .rpn { font: 600 13.5px var(--body); }
 .rpt { display: inline-block; margin-left: 7px; font: 600 10px var(--body); color: #d96a73; border: 1px solid rgba(217,106,115,.35); border-radius: 4px; padding: 1px 5px; vertical-align: 1px; }
 .rpw { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
-.wch { display: inline-block; padding: 2px 8px; border: 1px solid rgba(255,255,255,.09); border-radius: 999px; font: 600 10px var(--body); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.wch { display: inline-block; padding: 2px 8px; border: 1px solid rgba(255,255,255,.09); border-radius: 5px; font: 600 10px var(--body); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .rps { font-size: 11.5px; color: #5d5964; margin-top: 7px; font-variant-numeric: tabular-nums; }
-.rpa { display: flex; gap: 5px; flex: none; }
-.rpa button { border: 1px solid rgba(255,255,255,.1); background: none; color: var(--muted); border-radius: 6px; padding: 6px 10px; font: 600 11.5px var(--body); cursor: pointer; transition: color .2s, border-color .2s; }
-.rpa button:hover { color: var(--text); border-color: rgba(255,255,255,.25); }
-.rpa button.pri { color: var(--text); border-color: rgba(255,255,255,.22); }
+.rpa { flex: none; }
+.rpdots { width: 30px; height: 30px; border: 1px solid rgba(255,255,255,.1); background: none; color: var(--muted); border-radius: 6px; font: 600 14px/1 var(--body); letter-spacing: 1px; cursor: pointer; transition: color .2s, border-color .2s; }
+.rpdots:hover, .rpa .dd.open .rpdots { color: var(--text); border-color: rgba(255,255,255,.25); }
+.rpa .dm { min-width: 118px; top: calc(100% + 6px); }
+.do.danger { color: #d96a73; }
 .rempty { font-size: 13px; color: #5d5964; padding: 6px 0 10px; line-height: 1.5; }
-@media (max-width: 520px) { .recbar { gap: 10px; } .recnote { font-size: 11.5px; } .rpa button { padding: 7px 9px; } }
+@media (max-width: 520px) { .recbar { gap: 10px; } }
 </style>
 </head>
 <body>
 <div class="bgfx" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><div class="dots"></div></div>
 <canvas id="type" aria-hidden="true"></canvas>
-<header><i style="color:var(--red);font-style:normal">.</i></header>
 
 <main>
   <div class="stack" id="stack">
@@ -371,7 +366,6 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
 
 <div class="dash" id="dash">
   <div class="dwrap">
-    <div class="dtop"><div class="dlogo"><i style="color:var(--red);font-style:normal">.</i></div></div>
     <div class="dtabs" id="dtabs">
       <button class="on" data-t="stats">Statistics</button>
       <button data-t="main">Main</button>
@@ -414,7 +408,6 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
         <div class="recprog" id="recBar"><i></i></div>
         <div class="recbar">
           <button class="recbtn" id="recCal">Calibrate</button>
-          <span class="recnote">Shoot with every gun you want calibrated — knife and item clicks are ignored. It measures your first-shot delay, weapon-switch delay, shot pacing and burst length per gun, and saves them into one profile. Finishes itself once revolver, tactical shotgun and double-barrel all have steady timing. The triggerbot pauses while it runs, then fires with your numbers.</span>
         </div>
         <div id="recList" class="reclist"></div>
       </div>
@@ -582,7 +575,6 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     var words = "welcome back".split(" "), n = 0, html = "";
     words.forEach(function (w, wi) {
       html += '<span class="wd">' + w.split("").map(function (c) { return '<span class="ch" style="--i:' + (n++) + '">' + c + "</span>"; }).join("");
-      if (wi === words.length - 1) html += '<span class="ch" style="--i:' + (n++) + '"><i>.</i></span>';
       html += "</span>";
     });
     wEl.querySelector("h2").innerHTML = html;
@@ -960,14 +952,6 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
   var MIN_EACH = 12;
   var REC = { list: [], status: null, beat: 0, poll: null, done: false, open: false };
   function recFresh() { return !!REC.beat && Date.now() - REC.beat < 5000; }
-  function ago(t) {
-    var ms = Date.parse(t); if (isNaN(ms)) return "";
-    var s = Math.max(0, Date.now() - ms) / 1000;
-    if (s < 60) return "just now";
-    if (s < 3600) return Math.floor(s / 60) + "m ago";
-    if (s < 86400) return Math.floor(s / 3600) + "h ago";
-    return Math.floor(s / 86400) + "d ago";
-  }
   function pid(p) { return p.id != null ? p.id : p.name; }
 
   function renderRec() {
@@ -996,9 +980,10 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
       var chips = ks.map(function (k) { return '<span class="wch">' + esc(k) + "</span>"; }).join("");
       return '<div class="rp" data-id="' + esc(pid(p)) + '"><div>' +
         '<div class="rpn">' + esc(p.name || "Untitled") + (p.timed_out ? '<span class="rpt">timed out</span>' : "") + "</div>" +
-        '<div class="rpw">' + (chips || '<span class="wch">no weapons</span>') + "</div>" +
-        '<div class="rps">' + ks.length + (ks.length === 1 ? " gun" : " guns") + " \u00b7 " + (p.clicks || 0) + " clicks" + (p.updated_at ? " \u00b7 " + ago(p.updated_at) : "") + "</div></div>" +
-        '<div class="rpa"><button class="pri" data-a="use">Load</button><button data-a="rename">Rename</button><button data-a="del">Delete</button></div></div>';
+        '<div class="rpw">' + (chips || '<span class="wch">no weapons</span>') + "</div></div>" +
+        '<div class="rpa"><div class="dd"><button class="rpdots" aria-label="Actions">\u22ee</button><div class="dm">' +
+        '<div class="do" data-a="use">Load</div><div class="do" data-a="rename">Rename</div><div class="do danger" data-a="del">Delete</div>' +
+        "</div></div></div></div>";
     }).join("");
   }
 
@@ -1078,10 +1063,18 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
   }
 
   $("recList").addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-a]");
+    var dots = e.target.closest(".rpdots");
+    if (dots) {
+      var dd = dots.parentNode, was = dd.classList.contains("open");
+      closeDD();
+      if (!was) dd.classList.add("open");
+      return;
+    }
+    var b = e.target.closest(".dm .do");
     if (!b) return;
-    var row = e.target.closest(".rp");
+    var row = b.closest(".rp");
     if (!row) return;
+    closeDD();
     var p = REC.list.filter(function (x) { return String(pid(x)) === row.dataset.id; })[0];
     if (!p) return;
     var a = b.dataset.a;
