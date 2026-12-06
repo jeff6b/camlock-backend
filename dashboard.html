@@ -415,7 +415,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
         <div class="recprog" id="recBar"><i></i></div>
         <div class="recbar">
           <button class="recbtn" id="recCal">Calibrate</button>
-          <span class="recnote">Hold the weapon you want recorded for the whole session. One weapon per session \u2014 the triggerbot pauses while it runs and it finishes itself at 40 clicks.</span>
+          <span class="recnote">Shoot with every gun you want recorded. One session covers them all and finishes itself at 40 clicks (10+ per weapon). The triggerbot pauses while it runs, then fires with your timings.</span>
         </div>
         <div id="recList" class="reclist"></div>
       </div>
@@ -991,7 +991,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     }
     var list = $("recList");
     if (!REC.list.length) {
-      list.innerHTML = '<div class="rempty">No profiles yet. Hold a weapon and hit calibrate \u2014 one weapon per session.</div>';
+      list.innerHTML = '<div class="rempty">No profiles yet. Hit calibrate and shoot with your guns \u2014 every weapon you used lands in one profile.</div>';
       return;
     }
     list.innerHTML = REC.list.map(function (p) {
@@ -1021,11 +1021,11 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     cpost("/api/client/profiles/status", {}).then(function (r) {
       var s = r && (r.status || (r.weapons || r.samples != null || r.active != null || r.done != null ? r : null));
       if (s) {
-        var t = Date.parse(s.updated_at || s.at || "");
-        if (s.active || s.done) REC.beat = isNaN(t) ? Date.now() : t;
+        if (s.active) REC.beat = Date.now();
         REC.status = s;
         if (s.done && !REC.done) {
           REC.done = true;
+          REC.beat = Date.now();
           dtoast(s.timed_out ? "Calibration timed out" : "Calibration finished");
           loadProfiles();
           cmd("profiles_refresh");
@@ -1047,7 +1047,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     REC.status = { weapons: {}, samples: 0, active: true, done: false };
     REC.beat = Date.now(); REC.done = false;
     renderRec();
-    cmd("calibrate", "Calibrating \u2014 hold the weapon");
+    cmd("calibrate", "Calibrating \u2014 shoot with your guns");
   };
 
   function recRename(p) {
@@ -1060,7 +1060,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
       var doc = Object.assign({}, p, { name: n });
       closeM();
       cpost("/api/client/profiles/save", { profile: doc }).then(function (r) {
-        if (r && r.success) { p.name = n; renderRec(); dtoast("Renamed"); }
+        if (r && r.success) { p.name = n; renderRec(); dtoast("Renamed"); cmd("profiles_refresh"); }
         else dtoast((r && r.detail) || "Failed");
       }).catch(function () { dtoast("Can\u2019t reach server"); });
     };
@@ -1068,9 +1068,13 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
   }
 
   function recDel(p) {
+    var id = pid(p), body = /^\d+$/.test(String(id)) ? { profile_id: String(id) } : { profile_name: String(p.name || "") };
     REC.list = REC.list.filter(function (x) { return x !== p; });
     renderRec(); dtoast("Removed");
-    cmd("profiles_refresh");
+    cpost("/api/client/profiles/delete", body).then(function (r) {
+      if (!r || !r.success) dtoast("Delete failed on server");
+      cmd("profiles_refresh");
+    }).catch(function () { dtoast("Can\u2019t reach server"); });
   }
 
   $("recList").addEventListener("click", function (e) {
