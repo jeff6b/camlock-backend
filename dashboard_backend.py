@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Request 
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -261,8 +261,8 @@ async def login(request: Request, data: LicenseLogin):
             "INSERT INTO activity (license_key, action, detail, created_at) VALUES (%s, %s, %s, %s)",
             (lic_key, "login", None, _now()),
         )
-        creds = _client_creds(cur, lic_key)
         db.commit()
+        creds = _client_creds(cur, lic_key)
         db.close()
 
         resp = JSONResponse({
@@ -286,13 +286,24 @@ async def login(request: Request, data: LicenseLogin):
 
 
 def _client_creds(cur, lic_key: str):
-    cur.execute(
-        """SELECT client_id, session_token FROM clients
-           WHERE license_key=%s AND authenticated
-           ORDER BY client_id DESC LIMIT 1""",
-        (lic_key,),
-    )
-    return cur.fetchone()
+    try:
+        cur.execute("SAVEPOINT client_creds")
+        cur.execute(
+            """SELECT client_id, session_token FROM clients
+               WHERE license_key=%s
+                 AND COALESCE(authenticated::text, '') IN ('true', 't', '1')
+               ORDER BY client_id DESC LIMIT 1""",
+            (lic_key,),
+        )
+        row = cur.fetchone()
+        cur.execute("RELEASE SAVEPOINT client_creds")
+        return row
+    except Exception:
+        try:
+            cur.execute("ROLLBACK TO SAVEPOINT client_creds")
+        except Exception:
+            pass
+        return None
 
 
 @app.get("/api/me")
