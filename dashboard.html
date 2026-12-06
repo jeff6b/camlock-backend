@@ -317,15 +317,14 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
 .recbtn { height: 38px; padding: 0 18px; border-radius: 8px; border: 1px solid rgba(255,255,255,.12); background: none; color: var(--text); font: 600 13px var(--body); cursor: pointer; transition: background .2s, opacity .2s; flex: none; }
 .recbtn:hover:not(:disabled) { background: rgba(255,255,255,.06); }
 .recbtn:disabled { opacity: .4; cursor: default; }
-.recnote { font-size: 12px; color: #5d5964; line-height: 1.45; max-width: 430px; }
-.reclist { display: grid; }
-.rp { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 13px 0; border-top: 1px solid rgba(255,255,255,.05); cursor: pointer; }
-.rp:first-child { border-top: 0; margin-top: 8px; }
+.recnote { font-size: 12px; color: #5d5964; line-height: 1.45; max-width: 460px; }
+.reclist { display: grid; gap: 8px; margin-top: 12px; }
+.rp { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid rgba(255,255,255,.06); border-radius: 10px; background: rgba(255,255,255,.02); }
 .rpn { font: 600 13.5px var(--body); }
 .rpt { display: inline-block; margin-left: 7px; font: 600 10px var(--body); color: #d96a73; border: 1px solid rgba(217,106,115,.35); border-radius: 4px; padding: 1px 5px; vertical-align: 1px; }
-.rpw { font: 500 11.5px ui-monospace, Menlo, monospace; color: var(--muted); margin-top: 5px; font-variant-numeric: tabular-nums; }
-.rpw b { color: var(--text); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
-.rps { font-size: 11.5px; color: #5d5964; margin-top: 5px; font-variant-numeric: tabular-nums; }
+.rpw { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+.wch { display: inline-block; padding: 2px 8px; border: 1px solid rgba(255,255,255,.09); border-radius: 999px; font: 600 10px var(--body); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.rps { font-size: 11.5px; color: #5d5964; margin-top: 7px; font-variant-numeric: tabular-nums; }
 .rpa { display: flex; gap: 5px; flex: none; }
 .rpa button { border: 1px solid rgba(255,255,255,.1); background: none; color: var(--muted); border-radius: 6px; padding: 6px 10px; font: 600 11.5px var(--body); cursor: pointer; transition: color .2s, border-color .2s; }
 .rpa button:hover { color: var(--text); border-color: rgba(255,255,255,.25); }
@@ -415,7 +414,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
         <div class="recprog" id="recBar"><i></i></div>
         <div class="recbar">
           <button class="recbtn" id="recCal">Calibrate</button>
-          <span class="recnote">Shoot with every gun you want recorded. It finishes itself once revolver, tactical shotgun and double-barrel each have steady timing (12+ clicks, less jitter the better) — click a saved profile to see its numbers. The triggerbot pauses while it runs, then fires with your timings.</span>
+          <span class="recnote">Shoot with every gun you want calibrated — knife and item clicks are ignored. It measures your first-shot delay, weapon-switch delay, shot pacing and burst length per gun, and saves them into one profile. Finishes itself once revolver, tactical shotgun and double-barrel all have steady timing. The triggerbot pauses while it runs, then fires with your numbers.</span>
         </div>
         <div id="recList" class="reclist"></div>
       </div>
@@ -862,11 +861,8 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
       ["Indicator", [["indicator.enabled","tg","Enabled"],["indicator.text","txt","Text"],["indicator.font_size","sl","Font size",8,24,1,"px"],["indicator.color","col","Color"]]]
     ],
     triggerbot: [
-      ["General", [["triggerbot.enabled","tg","Enabled"],["triggerbot.keybind","key","Keybind"],["triggerbot.mode","sel","Mode",["Hold","Toggle","Always"]]]],
-      ["Hit mode", [["triggerbot.hit_mode","sel","Hit mode",["Humanoid","Radius"]],["triggerbot.radius","sl","Radius",0,15,1,""],["triggerbot.max_distance","sl","Max distance",10,1000,10,"m"]]],
-      ["Timing", [["triggerbot.delay","sl","Delay",0,300,1,"ms"],["triggerbot.hitchance","sl","Hitchance",0,100,1,"%"],["triggerbot.switch_delay","sl","Switch delay",0,2,0.01,"s"]]],
-      ["Burst", [["triggerbot.sequential_delay","sl","Sequential delay",0,500,1,"ms"],["triggerbot.burst_time","sl","Burst time",0,1000,1,"ms"],["","help","Sequential delay paces shots between consecutive targets. Burst time keeps firing on the same target before it moves on. Calibrated profiles feed these automatically."]]],
-      ["Checks", [["checks.unlockondeath","tg","Unlock on death"],["checks.self_death","tg","Self death check"],["triggerbot.low_hp_air_only","tg","Low HP air only"]]]
+      ["General", [["triggerbot.enabled","tg","Enabled"],["triggerbot.keybind","key","Keybind"]]],
+      ["Timing", [["triggerbot.delay","sl","Delay",0,300,1,"ms"],["triggerbot.switch_delay","sl","Switch delay",0,2,0.01,"s"],["triggerbot.sequential_delay","sl","Sequential delay",0,500,1,"ms"],["triggerbot.burst_time","sl","Burst time",0,1000,1,"ms"],["","help","Calibration measures these four per gun and applies them automatically. The values here are the starting point."]]]
     ],
     aimassist: [
       ["General", [["aimassist.enabled","tg","Enabled"],["aimassist.keybind","key","Keybind"],["aimassist.target_keybind","key","Target keybind"],["aimassist.strength","sl","Strength",0,100,1,""],["","help","Camera slows while your crosshair is on an enemy. Target keybind: press over a player to affect only them; press on empty space to clear."]]]
@@ -961,10 +957,9 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
   $("sBoot").onclick = function () { CONFIG.startup = !CONFIG.startup; renderShort(); save(); cmd(CONFIG.startup ? "startup_on" : "startup_off"); };
 
   /* ---- click recorder ---- */
-  var PER_W = 10, MIN_EACH = 12;
+  var MIN_EACH = 12;
   var REC = { list: [], status: null, beat: 0, poll: null, done: false, open: false };
   function recFresh() { return !!REC.beat && Date.now() - REC.beat < 5000; }
-  function rms(v) { return v == null || isNaN(v) ? "\u2013" : Math.round(v * 1000) + "ms"; }
   function ago(t) {
     var ms = Date.parse(t); if (isNaN(ms)) return "";
     var s = Math.max(0, Date.now() - ms) / 1000;
@@ -997,15 +992,12 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
       return;
     }
     list.innerHTML = REC.list.map(function (p) {
-      var ws = p.weapons || {};
-      var lines = Object.keys(ws).map(function (k) {
-        var d = ws[k] || {};
-        return '<div class="rpw"><b>' + esc(k) + "</b> gap " + rms(d.avg_interval) + " \u00b7 hold " + rms(d.avg_hold) + " \u00b7 " + (d.clicks || 0) + "</div>";
-      }).join("");
+      var ws = p.weapons || {}, ks = Object.keys(ws);
+      var chips = ks.map(function (k) { return '<span class="wch">' + esc(k) + "</span>"; }).join("");
       return '<div class="rp" data-id="' + esc(pid(p)) + '"><div>' +
         '<div class="rpn">' + esc(p.name || "Untitled") + (p.timed_out ? '<span class="rpt">timed out</span>' : "") + "</div>" +
-        (lines || '<div class="rpw">no weapons recorded</div>') +
-        '<div class="rps">' + (p.clicks || 0) + " clicks total" + (p.updated_at ? " \u00b7 " + ago(p.updated_at) : "") + "</div></div>" +
+        '<div class="rpw">' + (chips || '<span class="wch">no weapons</span>') + "</div>" +
+        '<div class="rps">' + ks.length + (ks.length === 1 ? " gun" : " guns") + " \u00b7 " + (p.clicks || 0) + " clicks" + (p.updated_at ? " \u00b7 " + ago(p.updated_at) : "") + "</div></div>" +
         '<div class="rpa"><button class="pri" data-a="use">Load</button><button data-a="rename">Rename</button><button data-a="del">Delete</button></div></div>';
     }).join("");
   }
@@ -1085,35 +1077,13 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     }).catch(function () { dtoast("Can\u2019t reach server"); });
   }
 
-  function openRecView(p) {
-    var ws = p.weapons || {}, ks = Object.keys(ws).sort();
-    var body = ks.length ? ks.map(function (k) {
-      var d = ws[k] || {};
-      return '<div style="margin:14px 0 4px;font:600 12px var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.04em">' + esc(k) + "</div>" +
-        '<div class="it"><span>Avg gap between shots</span><b>' + rms(d.avg_interval) + "</b></div>" +
-        '<div class="it"><span>Gap range</span><b>' + rms(d.min_interval) + " \u2013 " + rms(d.max_interval) + "</b></div>" +
-        '<div class="it"><span>Gap jitter (\u00b1std)</span><b>' + rms(d.std_interval) + "</b></div>" +
-        '<div class="it"><span>Avg hold</span><b>' + rms(d.avg_hold) + "</b></div>" +
-        '<div class="it"><span>Hold range</span><b>' + rms(d.min_hold) + " \u2013 " + rms(d.max_hold) + "</b></div>" +
-        '<div class="it"><span>Hold jitter (\u00b1std)</span><b>' + rms(d.std_hold) + "</b></div>" +
-        '<div class="it"><span>Clicks recorded</span><b>' + (d.clicks || 0) + "</b></div>";
-    }).join("") : '<p>No weapons recorded.</p>';
-    openM('<div class="mh"><b>' + esc(p.name || "Profile") + '</b><button class="x" id="cx">\u2715</button></div>' +
-      '<p style="margin-bottom:2px">' + (p.clicks || 0) + " clicks total" +
-      (p.updated_at ? " \u00b7 " + ago(p.updated_at) : "") +
-      (p.timed_out ? " \u00b7 closed on timeout, partial data" : "") + "</p>" + body +
-      '<div class="btns"><button id="no">Close</button><button class="p" id="use">Load</button></div>');
-    $("cx").onclick = $("no").onclick = closeM;
-    $("use").onclick = function () { closeM(); cmd("profile_use", "Loaded " + (p.name || "profile"), p.name); };
-  }
-
   $("recList").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-a]");
+    if (!b) return;
     var row = e.target.closest(".rp");
     if (!row) return;
     var p = REC.list.filter(function (x) { return String(pid(x)) === row.dataset.id; })[0];
     if (!p) return;
-    if (!b) { openRecView(p); return; }
     var a = b.dataset.a;
     if (a === "use") cmd("profile_use", "Loaded " + (p.name || "profile"), p.name);
     else if (a === "rename") recRename(p);
