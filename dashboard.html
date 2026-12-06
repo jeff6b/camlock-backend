@@ -304,6 +304,31 @@ canvas#type.waving { -webkit-mask-image: linear-gradient(90deg, transparent 0%, 
 @media (max-width: 520px) { .dpanel.sp { max-width: 100%; } }
 button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .stack, .stack.shake { animation: none; } .stack.leaving { animation: none; opacity: 0; } .spin { animation-duration: 1.6s; } }
+
+/* click recorder */
+.reclive { font: 500 12px var(--body); color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.reclive:not(:empty)::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: var(--red); vertical-align: 1px; animation: pulse 1.1s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .25; } }
+.recprog { height: 3px; margin: -6px 0 14px; border-radius: 2px; background: rgba(255,255,255,.07); overflow: hidden; display: none; }
+.recprog.on { display: block; }
+.recprog i { display: block; height: 100%; width: 0; background: #d4d3d8; transition: width .3s linear; }
+.recbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 6px; }
+.recbtn { height: 38px; padding: 0 18px; border-radius: 8px; border: 1px solid rgba(255,255,255,.12); background: none; color: var(--text); font: 600 13px var(--body); cursor: pointer; transition: background .2s, opacity .2s; flex: none; }
+.recbtn:hover:not(:disabled) { background: rgba(255,255,255,.06); }
+.recbtn:disabled { opacity: .4; cursor: default; }
+.recnote { font-size: 12px; color: #5d5964; line-height: 1.45; max-width: 430px; }
+.reclist { display: grid; }
+.rp { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid rgba(255,255,255,.05); }
+.rp:first-child { border-top: 0; margin-top: 8px; }
+.rpw { font: 600 12.5px ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: .04em; }
+.rpw span { display: block; font: 500 12px var(--body); color: var(--muted); text-transform: none; letter-spacing: 0; margin-top: 3px; }
+.rps { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 4px; }
+.rps b { font-weight: 600; color: var(--text); }
+.rpa { display: flex; gap: 5px; flex: none; }
+.rpa button { border: 1px solid rgba(255,255,255,.1); background: none; color: var(--muted); border-radius: 6px; padding: 6px 10px; font: 600 11.5px var(--body); cursor: pointer; transition: color .2s, border-color .2s; }
+.rpa button:hover { color: var(--text); border-color: rgba(255,255,255,.25); }
+.rempty { font-size: 13px; color: #5d5964; padding: 6px 0 10px; line-height: 1.5; }
+@media (max-width: 520px) { .recbar { gap: 10px; } .recnote { font-size: 11.5px; } .rpa button { padding: 7px 9px; } }
 </style>
 </head>
 <body>
@@ -381,6 +406,16 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     <section class="dpage" id="t-main">
       <div class="mainl"><div class="mseg" id="mseg"><button data-s="visuals">Visuals</button><button data-s="triggerbot">Triggerbot</button><button data-s="aimassist">Aim assist</button><button data-s="camlock">Camlock</button></div>
       <div id="mbody"></div></div>
+
+      <div class="dpanel" id="recPanel" style="display:none;margin-top:12px">
+        <div class="dh">Click recorder<span class="reclive" id="recLive"></span></div>
+        <div class="recprog" id="recBar"><i></i></div>
+        <div class="recbar">
+          <button class="recbtn" id="recCal">Calibrate</button>
+          <span class="recnote">Hold the weapon you want recorded for the whole session. One weapon per session \u2014 the triggerbot pauses while it runs, and the profile saves itself at 40 clicks.</span>
+        </div>
+        <div id="recList" class="reclist"></div>
+      </div>
     </section>
 
     <section class="dpage" id="t-configs"><div class="cfgs" id="cfgs"></div></section>
@@ -425,6 +460,14 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     get: function (p) { return fetch(BASE + p, { credentials: "include", headers: hdr() }).then(function (r) { return r.json(); }); },
     post: function (p, b) { return fetch(BASE + p, { method: "POST", headers: hdr(), credentials: "include", body: JSON.stringify(b || {}) }).then(function (r) { return r.json(); }); }
   };
+  function authBody(b) {
+    var o = Object.assign({}, b || {});
+    var cid = store.get("vile_cid"), st = store.get("vile_stok") || store.get("vile_sid");
+    if (cid && o.client_id == null) o.client_id = cid;
+    if (st && o.session_token == null) o.session_token = st;
+    return o;
+  }
+  function cpost(p, b) { return api.post(p, authBody(b)); }
 
   var ripples = [], clock = 0, flow = 0.28, flowT = 0.28, wavesOn = true;
   var ctx = typeEl.getContext("2d"), W = 0, H = 0, dpr = 1, energy = 0, lock = 0, lockT = 0, phase = 0, last = 0, N = 9, full = 0, fullT = 0;
@@ -513,6 +556,8 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     api.post("/api/login", { license_key: v, token: tk }).then(function (r) {
       if (!r || r.detail || !r.valid) { loginFail(); return; }
       if (r.session_id) store.set("vile_sid", r.session_id);
+      if (r.client_id != null) store.set("vile_cid", r.client_id);
+      if (r.session_token) store.set("vile_stok", r.session_token);
       bootP = boot();
       if (document.activeElement) document.activeElement.blur();
       stack.classList.add("leaving");
@@ -601,6 +646,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     ]).then(function (res) {
       var me = res[0] || {};
       if (me.authenticated) renderLic(me.expires_at);
+      if (me.client_id != null) store.set("vile_cid", me.client_id);
       CONFIG = normalize(deepMerge(DEFAULTS, res[1] && !res[1].detail ? res[1] : {}));
       return !!me.authenticated;
     });
@@ -769,7 +815,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     visuals: { enabled: true, fov_visible: true, fov_radius: 120, labels: { enabled: true, username: true, distance: true } },
     bounding_box: { enabled: true, corners: false, corner_size: 5, corner_color: [255,255,255,255], fill: true, gradient: true, gradient_color: [255,255,255,255], fill_opacity: 40 },
     camlock: { closest_part: true, smoothing: 0.12, fov_enabled: true, fov_unlock: false, max_distance: 500.0, keybind: 'q', mode: 'toggle' },
-    triggerbot: { enabled: true, keybind: 'x', delay: 0, hitchance: 100, switch_delay: 0.35, mode: 'Hold', hit_mode: 'Humanoid', radius: 3, max_distance: 500, low_hp_air_only: false },
+    triggerbot: { enabled: true, keybind: 'x', delay: 0, hitchance: 100, switch_delay: 0.35, mode: 'Hold', hit_mode: 'Humanoid', radius: 3, max_distance: 500, low_hp_air_only: false, sequential_delay: 0, burst_time: 0 },
     checks: { unlockondeath: true, self_death: true },
     aimassist: { enabled: true, keybind: 'e', target_keybind: 't', strength: 50 },
     outline_esp: { enabled: false, color: [255,255,255,255] },
@@ -787,6 +833,9 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     function cl(v, a, b, d) { v = Number(v); return isNaN(v) ? d : Math.max(a, Math.min(b, v)); }
     function col(a, d) { return Array.isArray(a) && a.length >= 3 ? [0, 1, 2, 3].map(function (i) { return Math.round(cl(a[i], 0, 255, d[i])); }) : d.slice(); }
     function kb(k, d) { return typeof k === "string" ? k.toLowerCase() : d; }
+    var tb = c.triggerbot = Object.assign({}, DEFAULTS.triggerbot, c.triggerbot || {});
+    tb.sequential_delay = Math.round(cl(tb.sequential_delay, 0, 500, 0));
+    tb.burst_time = Math.round(cl(tb.burst_time, 0, 1000, 0));
     var aa = c.aimassist = Object.assign({}, DEFAULTS.aimassist, c.aimassist || {});
     aa.enabled = !!aa.enabled; aa.keybind = kb(aa.keybind, "e"); aa.target_keybind = kb(aa.target_keybind, "t"); aa.strength = cl(aa.strength, 0, 100, 50);
     var o = c.outline_esp = Object.assign({}, DEFAULTS.outline_esp, c.outline_esp || {});
@@ -812,6 +861,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
       ["General", [["triggerbot.enabled","tg","Enabled"],["triggerbot.keybind","key","Keybind"],["triggerbot.mode","sel","Mode",["Hold","Toggle","Always"]]]],
       ["Hit mode", [["triggerbot.hit_mode","sel","Hit mode",["Humanoid","Radius"]],["triggerbot.radius","sl","Radius",0,15,1,""],["triggerbot.max_distance","sl","Max distance",10,1000,10,"m"]]],
       ["Timing", [["triggerbot.delay","sl","Delay",0,300,1,"ms"],["triggerbot.hitchance","sl","Hitchance",0,100,1,"%"],["triggerbot.switch_delay","sl","Switch delay",0,2,0.01,"s"]]],
+      ["Burst", [["triggerbot.sequential_delay","sl","Sequential delay",0,500,1,"ms"],["triggerbot.burst_time","sl","Burst time",0,1000,1,"ms"],["","help","Sequential delay paces shots between consecutive targets. Burst time keeps firing on the same target before it moves on. Calibrated profiles feed these automatically."]]],
       ["Checks", [["checks.unlockondeath","tg","Unlock on death"],["checks.self_death","tg","Self death check"],["triggerbot.low_hp_air_only","tg","Low HP air only"]]]
     ],
     aimassist: [
@@ -879,6 +929,8 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
       sec[1].forEach(function (it) { box.appendChild(mrow(it)); });
       body.appendChild(box);
     });
+    $("recPanel").style.display = msub === "triggerbot" ? "" : "none";
+    if (msub === "triggerbot" || recFresh()) { recStart(); renderRec(); } else recStop();
   }
   $("mseg").addEventListener("click", function (e) { if (e.target.dataset.s) { msub = e.target.dataset.s; renderMain(); } });
 
@@ -901,6 +953,122 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
   $("sSp").onclick = function () { CONFIG.streamproof = !CONFIG.streamproof; renderShort(); save(); cmd(CONFIG.streamproof ? "streamproof_on" : "streamproof_off"); };
   $("sPn").onclick = function () { cmd("panic", "Panic"); };
   $("sBoot").onclick = function () { CONFIG.startup = !CONFIG.startup; renderShort(); save(); cmd(CONFIG.startup ? "startup_on" : "startup_off"); };
+
+  /* ---- click recorder ---- */
+  var REC = { list: [], status: null, beat: 0, poll: null, wasFresh: false };
+  function recFresh() { return !!REC.beat && Date.now() - REC.beat < 5000; }
+  function rms(v) { return v == null || isNaN(v) ? "\u2013" : Math.round(v * 1000) + "ms"; }
+  function ago(t) {
+    var ms = Date.parse(t); if (isNaN(ms)) return "";
+    var s = Math.max(0, Date.now() - ms) / 1000;
+    if (s < 60) return "just now";
+    if (s < 3600) return Math.floor(s / 60) + "m ago";
+    if (s < 86400) return Math.floor(s / 3600) + "h ago";
+    return Math.floor(s / 86400) + "d ago";
+  }
+
+  function renderRec() {
+    var fresh = recFresh(), s = REC.status, live = $("recLive"), bar = $("recBar");
+    $("recCal").disabled = fresh;
+    if (fresh && s) {
+      var n = Math.min(40, s.samples || 0);
+      live.textContent = (s.weapon || "listening\u2026") + " \u2014 " + n + "/40 clicks";
+      bar.classList.add("on");
+      bar.firstChild.style.width = (n / 40) * 100 + "%";
+    } else {
+      live.textContent = "";
+      bar.classList.remove("on");
+      bar.firstChild.style.width = "0%";
+    }
+    var list = $("recList");
+    if (!REC.list.length) {
+      list.innerHTML = '<div class="rempty">No profiles yet. Hold a weapon and hit calibrate \u2014 one weapon per session.</div>';
+      return;
+    }
+    list.innerHTML = REC.list.map(function (p) {
+      return '<div class="rp" data-id="' + esc(p.id) + '"><div>' +
+        '<div class="rpw">' + esc(p.weapon || "unknown") + (p.name ? "<span>" + esc(p.name) + "</span>" : "") + "</div>" +
+        '<div class="rps">gap <b>' + rms(p.avg_interval) + "</b> \u00b7 hold <b>" + rms(p.avg_hold) + "</b> \u00b7 " +
+        (p.clicks || 0) + " clicks" + (p.updated_at ? " \u00b7 " + ago(p.updated_at) : "") + "</div></div>" +
+        '<div class="rpa"><button data-a="rename">Rename</button><button data-a="del">Delete</button></div></div>';
+    }).join("");
+  }
+
+  function loadProfiles() {
+    return cpost("/api/client/profiles", {}).then(function (r) {
+      REC.list = ((r && r.profiles) || []).slice().sort(function (a, b) {
+        return String(a.weapon || "").localeCompare(String(b.weapon || ""));
+      });
+      renderRec();
+    }).catch(function () {});
+  }
+
+  function pollRec() {
+    cpost("/api/client/profiles/status", {}).then(function (r) {
+      var s = r && (r.status || (r.weapon != null || r.samples != null || r.active != null ? r : null));
+      if (s) {
+        var t = Date.parse(s.updated_at || s.updated || s.at || "");
+        if (s.active) REC.beat = isNaN(t) ? Date.now() : t;
+        REC.status = s;
+      }
+      var fresh = recFresh();
+      if (REC.wasFresh && !fresh) {
+        REC.status = null; REC.beat = 0;
+        dtoast("Calibration finished");
+        loadProfiles();
+        cmd("profiles_refresh");
+      }
+      REC.wasFresh = fresh;
+      renderRec();
+    }).catch(function () {});
+  }
+
+  function recStart() {
+    if (REC.poll) return;
+    pollRec(); loadProfiles();
+    REC.poll = setInterval(pollRec, 1000);
+  }
+  function recStop() { if (REC.poll) { clearInterval(REC.poll); REC.poll = null; } }
+
+  $("recCal").onclick = function () {
+    if (recFresh()) return;
+    REC.status = { weapon: "", samples: 0, active: true };
+    REC.beat = Date.now(); REC.wasFresh = true;
+    renderRec();
+    cmd("calibrate", "Calibrating \u2014 hold the weapon");
+  };
+
+  function recRename(p) {
+    openM('<div class="mh"><b>Rename profile</b><button class="x" id="cx">\u2715</button></div>' +
+      "<p>" + esc(p.weapon || "") + "</p>" +
+      '<input class="fi" id="rn" maxlength="30" placeholder="Label (optional)" value="' + esc(p.name || "") + '">' +
+      '<div class="btns"><button id="no">Cancel</button><button class="p" id="ok">Save</button></div>');
+    $("cx").onclick = $("no").onclick = closeM;
+    $("ok").onclick = function () {
+      var n = $("rn").value.trim();
+      var body = Object.assign({}, p, { name: n || null });
+      closeM();
+      cpost("/api/client/profiles/save", { profile: body }).then(function (r) {
+        if (r && r.success) { p.name = n || null; renderRec(); dtoast("Renamed"); }
+        else dtoast((r && r.detail) || "Failed");
+      }).catch(function () { dtoast("Can\u2019t reach server"); });
+    };
+    setTimeout(function () { $("rn").focus(); }, 60);
+  }
+
+  function recDel(p) {
+    REC.list = REC.list.filter(function (x) { return x !== p; });
+    renderRec(); dtoast("Removed");
+    cmd("profiles_refresh");
+  }
+
+  $("recList").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-a]"); if (!b) return;
+    var row = b.closest(".rp"); if (!row) return;
+    var p = REC.list.filter(function (x) { return String(x.id) === row.dataset.id; })[0];
+    if (!p) return;
+    b.dataset.a === "rename" ? recRename(p) : recDel(p);
+  });
 
   function renderSiri() {
     var box = $("siriBox");
@@ -985,6 +1153,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
   stack.style.visibility = "hidden";
   api.get("/api/me").then(function (me) {
     if (!me || !me.authenticated) { stack.style.visibility = ""; return; }
+    if (me.client_id != null) store.set("vile_cid", me.client_id);
     stack.style.display = "none";
     return boot().then(function () { openDash(); });
   }).catch(function () { stack.style.visibility = ""; });
