@@ -721,14 +721,14 @@ async def stats(request: Request):
 
 
 @app.get("/api/activity")
-async def get_activity(request: Request):
+async def get_activity(request: Request, limit: int = 20):
     db = get_db()
     cur = db.cursor()
     try:
         lic_key = _require_license(cur, request)
         cur.execute(
-            "SELECT action, detail, created_at FROM activity WHERE license_key=%s ORDER BY created_at DESC LIMIT 20",
-            (lic_key,),
+            "SELECT action, detail, created_at FROM activity WHERE license_key=%s ORDER BY created_at DESC LIMIT %s",
+            (lic_key, max(1, min(limit, 5000))),
         )
         rows = cur.fetchall()
         db.close()
