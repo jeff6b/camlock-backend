@@ -251,6 +251,9 @@ form .primary { transition: background .4s, color .4s; }
 #mbody .it > span { min-width: 0; line-height: 1.25; }
 #mbody input.num-in { width: 72px !important; height: 32px; padding: 0 4px; font-size: 13px; }
 #mbody .sel { min-width: 76px; height: 32px; padding: 0 8px; }
+#mbody .kmw { display: flex; align-items: center; gap: 8px; }
+#mbody .kmw input.num-in { width: 58px !important; }
+#mbody .kmw .sel { min-width: 66px; }
 #mbody .sw { height: 32px; }
 #mbody .hp { padding: 6px 0 8px; }
 .dpanel:has(.sbs) { max-width: 340px; }
@@ -810,9 +813,10 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     visuals: { enabled: true, fov_visible: true, fov_radius: 120, labels: { enabled: true, username: true, distance: true } },
     bounding_box: { enabled: true, corners: false, corner_size: 5, corner_color: [255,255,255,255], fill: true, gradient: true, gradient_color: [255,255,255,255], fill_opacity: 40 },
     camlock: { closest_part: true, smoothing: 0.12, fov_enabled: true, fov_unlock: false, max_distance: 500.0, keybind: 'q', mode: 'toggle' },
-    triggerbot: { enabled: true, keybind: 'x', delay: 0, hitchance: 100, switch_delay: 0.35, mode: 'Hold', hit_mode: 'Humanoid', radius: 3, max_distance: 500, low_hp_air_only: false, sequential_delay: 0, burst_time: 0 },
+    triggerbot: { enabled: true, keybind: 'x', delay: 0, hitchance: 100, switch_delay: 0.35, mode: 'hold', hit_mode: 'Humanoid', radius: 3, max_distance: 500, low_hp_air_only: false, sequential_delay: 0, burst_time: 0 },
     checks: { unlockondeath: true, self_death: true },
-    aimassist: { enabled: true, keybind: 'e', target_keybind: 't', strength: 50 },
+    aimassist: { enabled: true, keybind: 'e', target_keybind: 't', strength: 50, mode: 'toggle' },
+    magnet: { enabled: true, keybind: 'f', mode: 'hold', strength: 35 },
     outline_esp: { enabled: false, color: [255,255,255,255] },
     streamproof: false,
     startup: false,
@@ -829,10 +833,15 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     function col(a, d) { return Array.isArray(a) && a.length >= 3 ? [0, 1, 2, 3].map(function (i) { return Math.round(cl(a[i], 0, 255, d[i])); }) : d.slice(); }
     function kb(k, d) { return typeof k === "string" ? k.toLowerCase() : d; }
     var tb = c.triggerbot = Object.assign({}, DEFAULTS.triggerbot, c.triggerbot || {});
+    tb.mode = kb(tb.mode, "hold");
     tb.sequential_delay = Math.round(cl(tb.sequential_delay, 0, 500, 0));
     tb.burst_time = Math.round(cl(tb.burst_time, 0, 1000, 0));
+    var cm = c.camlock = Object.assign({}, DEFAULTS.camlock, c.camlock || {});
+    cm.mode = kb(cm.mode, "toggle");
     var aa = c.aimassist = Object.assign({}, DEFAULTS.aimassist, c.aimassist || {});
-    aa.enabled = !!aa.enabled; aa.keybind = kb(aa.keybind, "e"); aa.target_keybind = kb(aa.target_keybind, "t"); aa.strength = cl(aa.strength, 0, 100, 50);
+    aa.enabled = !!aa.enabled; aa.keybind = kb(aa.keybind, "e"); aa.target_keybind = kb(aa.target_keybind, "t"); aa.strength = cl(aa.strength, 0, 100, 50); aa.mode = kb(aa.mode, "toggle");
+    var mg = c.magnet = Object.assign({}, DEFAULTS.magnet, c.magnet || {});
+    mg.enabled = !!mg.enabled; mg.keybind = kb(mg.keybind, "f"); mg.mode = kb(mg.mode, "hold"); mg.strength = cl(mg.strength, 0, 100, 35);
     var o = c.outline_esp = Object.assign({}, DEFAULTS.outline_esp, c.outline_esp || {});
     o.enabled = !!o.enabled; o.color = col(o.color, [255,255,255,255]);
     return c;
@@ -853,14 +862,15 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
       ["Indicator", [["indicator.enabled","tg","Enabled"],["indicator.text","txt","Text"],["indicator.font_size","sl","Font size",8,24,1,"px"],["indicator.color","col","Color"]]]
     ],
     triggerbot: [
-      ["General", [["triggerbot.enabled","tg","Enabled"],["triggerbot.keybind","key","Keybind"]]],
+      ["General", [["triggerbot.enabled","tg","Enabled"],["triggerbot.keybind","keymode","Keybind","triggerbot.mode",["toggle","hold","always"]]]],
       ["Timing", [["triggerbot.delay","sl","Delay",0,300,1,"ms"],["triggerbot.switch_delay","sl","Switch delay",0,2,0.01,"s"],["triggerbot.sequential_delay","sl","Sequential delay",0,500,1,"ms"],["triggerbot.burst_time","sl","Burst time",0,1000,1,"ms"],["","help","Calibration measures these four per gun and applies them automatically. The values here are the starting point."]]]
     ],
     aimassist: [
-      ["General", [["aimassist.enabled","tg","Enabled"],["aimassist.keybind","key","Keybind"],["aimassist.target_keybind","key","Target keybind"],["aimassist.strength","sl","Strength",0,100,1,""],["","help","Camera slows while your crosshair is on an enemy. Target keybind: press over a player to affect only them; press on empty space to clear."]]]
+      ["Sensitivity reduction", [["aimassist.enabled","tg","Enabled"],["aimassist.keybind","keymode","Keybind","aimassist.mode",["toggle","hold","always"]],["aimassist.target_keybind","key","Target keybind"],["aimassist.strength","sl","Strength",0,100,1,""],["","help","Camera slows while your crosshair is on an enemy. Target keybind: press over a player to affect only them; press on empty space to clear."]]],
+      ["Magnet aim assist", [["magnet.enabled","tg","Enabled"],["magnet.keybind","keymode","Keybind","magnet.mode",["toggle","hold","always"]],["magnet.strength","sl","Strength",0,100,1,""],["","help","Gently pulls onto your target while you are moving the camera. Does nothing while standing still or when you are already on target."]]]
     ],
     camlock: [
-      ["General", [["camlock.closest_part","tg","Closest part"],["camlock.keybind","key","Keybind"],["camlock.mode","sel","Mode",["toggle","hold"]]]],
+      ["General", [["camlock.closest_part","tg","Closest part"],["camlock.keybind","keymode","Keybind","camlock.mode",["toggle","hold","always"]]]],
       ["Aim", [["camlock.smoothing","sl","Smoothing",0,100,1,"%"],["camlock.max_distance","sl","Max distance",10,2000,10,"m"]]],
       ["FOV", [["camlock.fov_enabled","tg","FOV enabled"],["camlock.fov_unlock","tg","FOV unlock"],["visuals.fov_visible","tg","Show FOV circle"],["visuals.fov_radius","sl","FOV radius",10,360,1,"\u00b0"]]]
     ]
@@ -890,6 +900,28 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
         var k = e.key === " " ? "space" : e.key.toLowerCase(); if (e.key === "Escape" || e.key === "Backspace") k = "";
         setPath(CONFIG, path, k); inp.value = k; save();
       };
+    } else if (type === "keymode") {
+      var mpath = a[0], mopts = a[1] || ["toggle", "hold", "always"];
+      var mval = getPath(CONFIG, mpath) || mopts[0];
+      var box = document.createElement("div"); box.className = "kmw";
+      var ki = document.createElement("input"); ki.className = "num-in"; ki.placeholder = "key"; ki.maxLength = 24; ki.spellcheck = false; ki.autocomplete = "off"; ki.value = val || "";
+      ki.onkeydown = function (e) {
+        if (e.key === "Tab") return; e.preventDefault();
+        var k = e.key === " " ? "space" : e.key.toLowerCase(); if (e.key === "Escape" || e.key === "Backspace") k = "";
+        setPath(CONFIG, path, k); ki.value = k; save();
+      };
+      var dd = document.createElement("div"); dd.className = "dd";
+      dd.innerHTML = '<button class="sel"><span>' + esc(mval) + "</span><i></i></button><div class=\"dm\">" +
+        mopts.map(function (o) { return '<div class="do' + (o === mval ? " on" : "") + '">' + esc(o) + "</div>"; }).join("") + "</div>";
+      var bt = dd.firstChild, md = dd.lastChild;
+      bt.onclick = function (e) { e.stopPropagation(); var w = dd.classList.contains("open"); closeDD(); if (!w) dd.classList.add("open"); };
+      md.onclick = function (e) {
+        var o = e.target.closest(".do"); if (!o) return;
+        setPath(CONFIG, mpath, o.textContent); bt.firstChild.textContent = o.textContent; save();
+        [].forEach.call(md.children, function (x) { x.classList.toggle("on", x === o); }); dd.classList.remove("open");
+      };
+      r.innerHTML = "<span>" + esc(lbl) + "</span>";
+      box.appendChild(ki); box.appendChild(dd); r.appendChild(box);
     } else if (type === "txt") {
       r.innerHTML = "<span>" + esc(lbl) + '</span><input class="num-in" style="width:140px" maxlength="24" spellcheck="false" autocomplete="off">';
       inp = r.lastChild; inp.value = val || "";
