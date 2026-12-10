@@ -817,6 +817,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     checks: { unlockondeath: true, self_death: true },
     aimassist: { enabled: true, keybind: 'e', target_keybind: 't', strength: 50, mode: 'toggle' },
     magnet: { enabled: true, keybind: 'f', mode: 'hold', strength: 35 },
+    chams: { enabled: false, color: [0,170,255,255] },
     outline_esp: { enabled: false, color: [255,255,255,255] },
     streamproof: false,
     startup: false,
@@ -842,6 +843,8 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     aa.enabled = !!aa.enabled; aa.keybind = kb(aa.keybind, "e"); aa.target_keybind = kb(aa.target_keybind, "t"); aa.strength = cl(aa.strength, 0, 100, 50); aa.mode = kb(aa.mode, "toggle");
     var mg = c.magnet = Object.assign({}, DEFAULTS.magnet, c.magnet || {});
     mg.enabled = !!mg.enabled; mg.keybind = kb(mg.keybind, "f"); mg.mode = kb(mg.mode, "hold"); mg.strength = cl(mg.strength, 0, 100, 35);
+    var ch = c.chams = Object.assign({}, DEFAULTS.chams, c.chams || {});
+    ch.enabled = !!ch.enabled; ch.color = col(ch.color, [0, 170, 255, 255]);
     var o = c.outline_esp = Object.assign({}, DEFAULTS.outline_esp, c.outline_esp || {});
     o.enabled = !!o.enabled; o.color = col(o.color, [255,255,255,255]);
     return c;
@@ -858,7 +861,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     visuals: [
       ["Bounding box", [["bounding_box.enabled","tg","Enabled"],["bounding_box.corners","tg","Corners"],["bounding_box.corner_size","sl","Corner size",1,20,1,""],["bounding_box.fill","tg","Fill"],["bounding_box.fill_opacity","sl","Fill opacity",0,100,1,"%"],["bounding_box.gradient","tg","Gradient"],["bounding_box.corner_color","col","Corner color"],["bounding_box.gradient_color","col","Gradient color"]]],
       ["Labels", [["visuals.labels.enabled","tg","Labels"],["visuals.labels.username","tg","Username"],["visuals.labels.distance","tg","Distance"],["","help","Labels show even when the bounding box is off. Usernames turn red for the player currently locked."]]],
-      ["Visuals", [["visuals.enabled","tg","Enabled"],["outline_esp.enabled","tg","Outline ESP"],["outline_esp.color","col","Outline color"]]],
+      ["Visuals", [["visuals.enabled","tg","Enabled"],["outline_esp.enabled","tg","Outline ESP"],["outline_esp.color","col","Outline color"],["chams.enabled","tg","Chams"],["chams.color","col","Chams color"]]],
       ["Indicator", [["indicator.enabled","tg","Enabled"],["indicator.text","txt","Text"],["indicator.font_size","sl","Font size",8,24,1,"px"],["indicator.color","col","Color"]]]
     ],
     triggerbot: [
