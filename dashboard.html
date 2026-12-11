@@ -815,7 +815,6 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     checks: { unlockondeath: true, self_death: true },
     aimassist: { enabled: true, keybind: 'e', target_keybind: 't', strength: 50, mode: 'toggle' },
     magnet: { enabled: true, keybind: 'f', mode: 'hold', strength: 35 },
-    adapt: { enabled: true, calibrate_keybind: 'g', strength: 85, duration: 60 },
     outline_esp: { enabled: false, color: [0,229,255,255] },
     streamproof: false,
     startup: false,
@@ -841,8 +840,6 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     aa.enabled = !!aa.enabled; aa.keybind = kb(aa.keybind, "e"); aa.target_keybind = kb(aa.target_keybind, "t"); aa.strength = cl(aa.strength, 0, 100, 50); aa.mode = kb(aa.mode, "toggle");
     var mg = c.magnet = Object.assign({}, DEFAULTS.magnet, c.magnet || {});
     mg.enabled = !!mg.enabled; mg.keybind = kb(mg.keybind, "f"); mg.mode = kb(mg.mode, "hold"); mg.strength = cl(mg.strength, 0, 100, 35);
-    var ad = c.adapt = Object.assign({}, DEFAULTS.adapt, c.adapt || {});
-    ad.enabled = !!ad.enabled; ad.calibrate_keybind = kb(ad.calibrate_keybind, "g"); ad.strength = cl(ad.strength, 0, 100, 85); ad.duration = cl(ad.duration, 10, 600, 60);
     var o = c.outline_esp = Object.assign({}, DEFAULTS.outline_esp, c.outline_esp || {});
     o.enabled = !!o.enabled; o.color = col(o.color, [255,255,255,255]);
     return c;
@@ -873,8 +870,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     camlock: [
       ["General", [["camlock.closest_part","tg","Closest part"],["camlock.keybind","keymode","Keybind","camlock.mode",["toggle","hold","always"]]]],
       ["Aim", [["camlock.smoothing","sl","Smoothing",0,100,1,"%"],["camlock.max_distance","sl","Max distance",10,2000,10,"m"]]],
-      ["FOV", [["camlock.fov_enabled","tg","FOV enabled"],["camlock.fov_unlock","tg","FOV unlock"],["visuals.fov_visible","tg","Show FOV circle"],["visuals.fov_radius","sl","FOV radius",10,360,1,"\u00b0"]]],
-      ["Adapt", [["adapt.enabled","tg","Enabled"],["adapt.strength","sl","Match",0,100,1,"%"],["adapt.duration","sl","Calibration length",10,600,5,"s"],["adapt.calibrate","btn","","Calibrate","adapt_calibrate","Adapt calibration started \u2014 aim normally in game"]]]
+      ["FOV", [["camlock.fov_enabled","tg","FOV enabled"],["camlock.fov_unlock","tg","FOV unlock"],["visuals.fov_visible","tg","Show FOV circle"],["visuals.fov_radius","sl","FOV radius",10,360,1,"\u00b0"]]]
     ]
   };
   var msub = "visuals";
@@ -927,9 +923,6 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
       r.innerHTML = "<span>" + esc(lbl) + '</span><input class="num-in" style="width:140px" maxlength="24" spellcheck="false" autocomplete="off">';
       inp = r.lastChild; inp.value = val || "";
       inp.oninput = function () { setPath(CONFIG, path, inp.value); save(); };
-    } else if (type === "btn") {
-      r.innerHTML = "<span>" + esc(lbl) + '</span><button class="recbtn" type="button">' + esc(a[0]) + "</button>";
-      r.lastChild.onclick = function (e) { e.stopPropagation(); cmd(a[1], a[2]); };
     } else if (type === "sel") {
       r.innerHTML = "<span>" + esc(lbl) + '</span><div class="dd"><button class="sel"><span>' + esc(val) + "</span><i></i></button><div class=\"dm\">" +
         a[0].map(function (o) { return '<div class="do' + (o === val ? " on" : "") + '">' + esc(o) + "</div>"; }).join("") + "</div></div>";
