@@ -389,6 +389,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
         <div class="sbs">
           <button class="sb" id="sLoad"><b>Load</b><small>Pick from library</small></button>
           <button class="sb" id="sInj"><b>Inject</b><small>Attach now</small></button>
+          <button class="sb" id="sAuto"><b>Auto-inject</b><small id="autoS">Off</small></button>
           <button class="sb" id="sSp"><b>Streamproof</b><small id="spS">Off</small></button>
           <button class="sb" id="sPn"><b>Panic</b><small>Hide everything</small></button>
           <button class="sb" id="sBoot"><b>Run on boot</b><small id="bootS">Off</small></button>
@@ -810,11 +811,11 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
   var DEFAULTS = {
     visuals: { enabled: true, fov_visible: true, fov_radius: 120, labels: { enabled: true, username: true, distance: true } },
     bounding_box: { enabled: true, corners: false, corner_size: 5, corner_color: [255,255,255,255], fill: true, gradient: true, gradient_color: [255,255,255,255], fill_opacity: 40 },
-    camlock: { closest_part: true, smoothing: 0.12, fov_enabled: true, fov_unlock: false, max_distance: 500.0, keybind: 'q', mode: 'toggle' },
+    camlock: { enabled: true, closest_part: true, smoothing: 0.12, fov_enabled: true, fov_unlock: false, max_distance: 500.0, keybind: 'q', mode: 'toggle' },
     triggerbot: { enabled: true, keybind: 'x', delay: 0, hitchance: 100, switch_delay: 0.35, mode: 'hold', hit_mode: 'Humanoid', radius: 3, max_distance: 500, low_hp_air_only: false, sequential_delay: 0, burst_time: 0 },
     checks: { unlockondeath: true, self_death: true },
     aimassist: { enabled: true, keybind: 'e', target_keybind: 't', strength: 50, mode: 'toggle' },
-    magnet: { enabled: true, keybind: 'f', mode: 'hold', strength: 35 },
+    magnet: { enabled: true, keybind: 'f', target_keybind: 't', mode: 'hold', strength: 35 },
     outline_esp: { enabled: false, color: [0,229,255,255] },
     streamproof: false,
     startup: false,
@@ -835,11 +836,11 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     tb.sequential_delay = Math.round(cl(tb.sequential_delay, 0, 500, 0));
     tb.burst_time = Math.round(cl(tb.burst_time, 0, 1000, 0));
     var cm = c.camlock = Object.assign({}, DEFAULTS.camlock, c.camlock || {});
-    cm.mode = kb(cm.mode, "toggle");
+    cm.enabled = !!cm.enabled; cm.mode = kb(cm.mode, "toggle");
     var aa = c.aimassist = Object.assign({}, DEFAULTS.aimassist, c.aimassist || {});
     aa.enabled = !!aa.enabled; aa.keybind = kb(aa.keybind, "e"); aa.target_keybind = kb(aa.target_keybind, "t"); aa.strength = cl(aa.strength, 0, 100, 50); aa.mode = kb(aa.mode, "toggle");
     var mg = c.magnet = Object.assign({}, DEFAULTS.magnet, c.magnet || {});
-    mg.enabled = !!mg.enabled; mg.keybind = kb(mg.keybind, "f"); mg.mode = kb(mg.mode, "hold"); mg.strength = cl(mg.strength, 0, 100, 35);
+    mg.enabled = !!mg.enabled; mg.keybind = kb(mg.keybind, "f"); mg.target_keybind = kb(mg.target_keybind, "t"); mg.mode = kb(mg.mode, "hold"); mg.strength = cl(mg.strength, 0, 100, 35);
     var o = c.outline_esp = Object.assign({}, DEFAULTS.outline_esp, c.outline_esp || {});
     o.enabled = !!o.enabled; o.color = col(o.color, [255,255,255,255]);
     return c;
@@ -865,10 +866,10 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     ],
     aimassist: [
       ["Sensitivity reduction", [["aimassist.enabled","tg","Enabled"],["aimassist.keybind","keymode","Keybind","aimassist.mode",["toggle","hold","always"]],["aimassist.target_keybind","key","Target keybind"],["aimassist.strength","sl","Strength",0,100,1,""]]],
-      ["Magnet aim assist", [["magnet.enabled","tg","Enabled"],["magnet.keybind","keymode","Keybind","magnet.mode",["toggle","hold","always"]],["magnet.strength","sl","Strength",0,100,1,""]]]
+      ["Magnet aim assist", [["magnet.enabled","tg","Enabled"],["magnet.keybind","keymode","Keybind","magnet.mode",["toggle","hold","always"]],["magnet.target_keybind","key","Target keybind"],["magnet.strength","sl","Strength",0,100,1,""]]]
     ],
     camlock: [
-      ["General", [["camlock.closest_part","tg","Closest part"],["camlock.keybind","keymode","Keybind","camlock.mode",["toggle","hold","always"]]]],
+      ["General", [["camlock.enabled","tg","Enabled"],["camlock.closest_part","tg","Closest part"],["camlock.keybind","keymode","Keybind","camlock.mode",["toggle","hold","always"]]]],
       ["Aim", [["camlock.smoothing","sl","Smoothing",0,100,1,"%"],["camlock.max_distance","sl","Max distance",10,2000,10,"m"]]],
       ["FOV", [["camlock.fov_enabled","tg","FOV enabled"],["camlock.fov_unlock","tg","FOV unlock"],["visuals.fov_visible","tg","Show FOV circle"],["visuals.fov_radius","sl","FOV radius",10,360,1,"\u00b0"]]]
     ]
@@ -964,9 +965,11 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
       return r;
     }).catch(function () { dtoast("Can\u2019t reach server"); });
   }
+  var AUTOINJ = false;
   function renderShort() {
     $("spS").textContent = CONFIG.streamproof ? "On" : "Off"; $("sSp").classList.toggle("on", !!CONFIG.streamproof);
     $("bootS").textContent = CONFIG.startup ? "On" : "Off"; $("sBoot").classList.toggle("on", !!CONFIG.startup);
+    $("autoS").textContent = AUTOINJ ? "On" : "Off"; $("sAuto").classList.toggle("on", AUTOINJ);
   }
   $("sLoad").onclick = function () { dEl.querySelector('#dtabs button[data-t="configs"]').click(); };
   $("sInj").onclick = function () {
@@ -975,6 +978,11 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
   };
   $("sSp").onclick = function () { CONFIG.streamproof = !CONFIG.streamproof; renderShort(); save(); cmd(CONFIG.streamproof ? "streamproof_on" : "streamproof_off"); };
   $("sPn").onclick = function () { cmd("panic", "Panic"); };
+  $("sAuto").onclick = function () {
+    AUTOINJ = !AUTOINJ; renderShort();
+    cmd("autoinject", AUTOINJ ? "Auto-inject on" : "Auto-inject off",
+        AUTOINJ ? "on" : "off");
+  };
   $("sBoot").onclick = function () { CONFIG.startup = !CONFIG.startup; renderShort(); save(); cmd(CONFIG.startup ? "startup_on" : "startup_off"); };
 
   /* ---- click recorder ---- */
