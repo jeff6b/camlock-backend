@@ -814,8 +814,8 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     camlock: { enabled: true, closest_part: true, smoothing: 0.12, fov_enabled: true, fov_unlock: false, max_distance: 500.0, keybind: 'q', mode: 'toggle' },
     triggerbot: { enabled: true, keybind: 'x', delay: 0, hitchance: 100, switch_delay: 0.35, mode: 'hold', hit_mode: 'Humanoid', radius: 3, max_distance: 500, low_hp_air_only: false, sequential_delay: 0, burst_time: 0 },
     checks: { unlockondeath: true, self_death: true },
-    aimassist: { enabled: true, keybind: 'e', target_keybind: 't', strength: 50, mode: 'toggle' },
-    magnet: { enabled: true, keybind: 'f', target_keybind: 't', mode: 'hold', strength: 35 },
+    aimassist: { enabled: true, keybind: 'e', target_mode: true, target_keybind: 't', strength: 50, mode: 'toggle' },
+    magnet: { enabled: true, keybind: 'f', target_mode: true, target_keybind: 't', mode: 'hold', strength: 35 },
     outline_esp: { enabled: false, color: [0,229,255,255] },
     streamproof: false,
     startup: false,
@@ -838,9 +838,9 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     var cm = c.camlock = Object.assign({}, DEFAULTS.camlock, c.camlock || {});
     cm.enabled = !!cm.enabled; cm.mode = kb(cm.mode, "toggle");
     var aa = c.aimassist = Object.assign({}, DEFAULTS.aimassist, c.aimassist || {});
-    aa.enabled = !!aa.enabled; aa.keybind = kb(aa.keybind, "e"); aa.target_keybind = kb(aa.target_keybind, "t"); aa.strength = cl(aa.strength, 0, 100, 50); aa.mode = kb(aa.mode, "toggle");
+    aa.enabled = !!aa.enabled; aa.keybind = kb(aa.keybind, "e"); aa.target_mode = !!aa.target_mode; aa.target_keybind = kb(aa.target_keybind, "t"); aa.strength = cl(aa.strength, 0, 100, 50); aa.mode = kb(aa.mode, "toggle");
     var mg = c.magnet = Object.assign({}, DEFAULTS.magnet, c.magnet || {});
-    mg.enabled = !!mg.enabled; mg.keybind = kb(mg.keybind, "f"); mg.target_keybind = kb(mg.target_keybind, "t"); mg.mode = kb(mg.mode, "hold"); mg.strength = cl(mg.strength, 0, 100, 35);
+    mg.enabled = !!mg.enabled; mg.keybind = kb(mg.keybind, "f"); mg.target_mode = !!mg.target_mode; mg.target_keybind = kb(mg.target_keybind, "t"); mg.mode = kb(mg.mode, "hold"); mg.strength = cl(mg.strength, 0, 100, 35);
     var o = c.outline_esp = Object.assign({}, DEFAULTS.outline_esp, c.outline_esp || {});
     o.enabled = !!o.enabled; o.color = col(o.color, [255,255,255,255]);
     return c;
@@ -865,8 +865,8 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
       ["Timing", [["triggerbot.delay","sl","Delay",0,300,1,"ms"],["triggerbot.switch_delay","sl","Switch delay",0,2,0.01,"s"],["triggerbot.sequential_delay","sl","Sequential delay",0,500,1,"ms"],["triggerbot.burst_time","sl","Burst time",0,1000,1,"ms"]]]
     ],
     aimassist: [
-      ["Sensitivity reduction", [["aimassist.enabled","tg","Enabled"],["aimassist.keybind","keymode","Keybind","aimassist.mode",["toggle","hold","always"]],["aimassist.target_keybind","key","Target keybind"],["aimassist.strength","sl","Strength",0,100,1,""]]],
-      ["Magnet aim assist", [["magnet.enabled","tg","Enabled"],["magnet.keybind","keymode","Keybind","magnet.mode",["toggle","hold","always"]],["magnet.target_keybind","key","Target keybind"],["magnet.strength","sl","Strength",0,100,1,""]]]
+      ["Sensitivity reduction", [["aimassist.enabled","tg","Enabled"],["aimassist.keybind","keymode","Keybind","aimassist.mode",["toggle","hold","always"]],["aimassist.target_mode","tg","Target mode"],["aimassist.target_keybind","key","Target keybind"],["aimassist.strength","sl","Strength",0,100,1,""]]],
+      ["Magnet aim assist", [["magnet.enabled","tg","Enabled"],["magnet.keybind","keymode","Keybind","magnet.mode",["toggle","hold","always"]],["magnet.target_mode","tg","Target mode"],["magnet.target_keybind","key","Target keybind"],["magnet.strength","sl","Strength",0,100,1,""]]]
     ],
     camlock: [
       ["General", [["camlock.enabled","tg","Enabled"],["camlock.closest_part","tg","Closest part"],["camlock.keybind","keymode","Keybind","camlock.mode",["toggle","hold","always"]]]],
