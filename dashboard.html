@@ -302,7 +302,6 @@ canvas#type.waving { -webkit-mask-image: linear-gradient(90deg, transparent 0%, 
 button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .stack, .stack.shake { animation: none; } .stack.leaving { animation: none; opacity: 0; } .spin { animation-duration: 1.6s; } }
 
-/* click recorder */
 .reclive { font: 500 12px var(--body); color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .reclive:not(:empty)::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: var(--red); vertical-align: 1px; animation: pulse 1.1s ease-in-out infinite; }
 .reclive.fin::before { animation: none; background: #5d5964; }
@@ -985,7 +984,6 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
   };
   $("sBoot").onclick = function () { CONFIG.startup = !CONFIG.startup; renderShort(); save(); cmd(CONFIG.startup ? "startup_on" : "startup_off"); };
 
-  /* ---- click recorder ---- */
   var MIN_EACH = 12;
   var REC = { list: [], status: null, beat: 0, poll: null, done: false, open: false };
   function recFresh() { return !!REC.beat && Date.now() - REC.beat < 5000; }
