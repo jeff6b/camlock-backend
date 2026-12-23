@@ -97,6 +97,8 @@ input[aria-invalid="true"] { border-color: var(--err); }
 #mbody input.num-in { width: 72px !important; height: 32px; padding: 0 4px; font-size: 13px; }
 #mbody .kmw { display: flex; align-items: center; gap: 8px; flex: none; }
 #mbody .kmw input.num-in { width: 58px !important; }
+.num-in.arm { border-color: #d4d3d8; color: #d4d3d8; }
+.num-in.arm::placeholder { color: #6e6b74; }
 .dd { position: relative; }
 .sel { height: 34px; min-width: 108px; padding: 0 10px; background: #0a090c; border: 1px solid rgba(255,255,255,.12); color: var(--text); font: 500 13px var(--body); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; }
 .sel i { width: 5px; height: 5px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg) translate(-1px,-1px); transition: transform .15s; }
@@ -304,7 +306,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeM(); });
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
-
+ 
   var ANIM_SETS = ["default", "zombie", "zombieclassic", "ninja", "robot", "levitation", "stylish", "cartoony", "superhero", "elder", "toy", "oldschool"];
   var MODES = ["toggle", "hold", "always"];
   var BODYPARTS = ["head", "uppertorso", "lowertorso", "leftarm", "rightarm", "leftleg", "rightleg"];
@@ -448,23 +450,55 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
   })();
   $("mseg").addEventListener("click", function (e) { if (e.target.dataset.s) { msub = e.target.dataset.s; renderMain(); } });
 
-  function captureKey(input, onSet, allowMouse) {
-    input.onkeydown = function (e) {
-      if (e.key === "Tab") return;
-      e.preventDefault();
-      var k = e.key === " " ? "space" : e.key.toLowerCase();
-      if (e.key === "Escape" || e.key === "Backspace") k = "";
-      onSet(k);
-      input.value = k;
-    };
-    if (allowMouse) {
-      input.onmousedown = function (e) {
-        e.preventDefault();
-        var k = e.button === 2 ? "rbutton" : e.button === 1 ? "mbutton" : "lbutton";
-        onSet(k); input.value = k; input.blur();
-      };
-      input.oncontextmenu = function (e) { e.preventDefault(); };
+ 
+  var armed = null; 
+  function disarm() {
+    if (armed) {
+      armed.input.classList.remove("arm");
+      armed.input.placeholder = "key";
+      armed = null;
     }
+  }
+  document.addEventListener("keydown", function (e) {
+    if (!armed) return;
+    if (e.key === "Tab") return;
+    e.preventDefault();
+    var k = e.key === " " ? "space" : e.key.toLowerCase();
+    if (e.key === "Escape" || e.key === "Backspace") k = "";
+    setPath(CONFIG, armed.path, k);
+    armed.input.value = k;
+    save();
+    disarm();
+  });
+  document.addEventListener("mousedown", function (e) {
+    if (!armed) return;
+ 
+    if (e.target === armed.input) return;
+    var k = e.button === 2 ? "rbutton" : e.button === 1 ? "mbutton" : "lbutton";
+    e.preventDefault();
+    setPath(CONFIG, armed.path, k);
+    armed.input.value = k;
+    save();
+    disarm();
+  });
+  document.addEventListener("contextmenu", function (e) { if (armed) e.preventDefault(); });
+
+  dEl.addEventListener("pointerdown", function (e) {
+    if (armed && e.target !== armed.input) disarm();
+  });
+
+  function captureKey(input, path, allowMouse) {
+    input.readOnly = true;
+    input.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (armed && armed.input === input) { disarm(); return; }
+      disarm();
+      armed = { input: input, path: path };
+      input.classList.add("arm");
+      input.placeholder = "press a key";
+      input.value = "";
+      input.blur();
+    });
   }
 
   function mrow(it) {
@@ -489,7 +523,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
       var mpath = a[0], mopts = a[1] || MODES, mval = getPath(CONFIG, mpath) || mopts[0];
       var box = document.createElement("div"); box.className = "kmw";
       var ki = document.createElement("input"); ki.className = "num-in"; ki.placeholder = "key"; ki.maxLength = 24; ki.spellcheck = false; ki.autocomplete = "off"; ki.value = val || "";
-      captureKey(ki, function (k) { setPath(CONFIG, path, k); save(); }, true);
+      captureKey(ki, path, true);
       var dd = document.createElement("div"); dd.className = "dd";
       dd.innerHTML = '<button class="sel" type="button"><span>' + esc(mval) + '</span><i></i></button><div class="dm">' +
         mopts.map(function (o) { return '<div class="do' + (o === mval ? " on" : "") + '">' + esc(o) + "</div>"; }).join("") + "</div>";
@@ -519,6 +553,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
   dEl.addEventListener("pointerdown", function (e) { if (!e.target.closest(".dd")) closeDD(); });
 
   function renderMain() {
+    disarm();
     [].forEach.call($("mseg").children, function (b) { b.classList.toggle("on", b.dataset.s === msub); });
     var body = $("mbody"); body.innerHTML = "";
     (SECTIONS[msub] || []).forEach(function (sec) {
