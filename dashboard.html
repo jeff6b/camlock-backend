@@ -26,10 +26,10 @@ body {
 }
 
 header { position: relative; z-index: 1; padding: 26px 28px 0; font: 800 28px/1 var(--display); letter-spacing: -.04em; }
-header i { color: var(--red); font-style: normal; }
+header span { color: #d4d3d8; }
 main { flex: 1; display: grid; place-items: center; padding: 24px 22px; position: relative; z-index: 1; }
 
-.stack { width: 100%; max-width: 380px; background: rgba(12,11,15,.72); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.035); border-radius: 16px; padding: 34px 28px 30px; box-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 24px 70px rgba(0,0,0,.5); animation: enter .8s cubic-bezier(.2,.7,.2,1) both; }
+.stack { width: 100%; max-width: 380px; background: rgba(12,11,15,.72); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.035); padding: 34px 28px 30px; box-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 24px 70px rgba(0,0,0,.5); animation: enter .8s cubic-bezier(.2,.7,.2,1) both; }
 .stack.shake { animation: shake .42s cubic-bezier(.36,.07,.19,.97); }
 @keyframes enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @keyframes shake { 20%,60% { transform: translateX(-7px); } 40%,80% { transform: translateX(7px); } }
@@ -44,7 +44,7 @@ h1 { font: 800 clamp(26px, 6vw, 32px)/1 var(--display); letter-spacing: -.04em; 
 label { font-size: 13px; font-weight: 600; letter-spacing: .01em; }
 input {
   width: 100%; height: 50px; padding: 0 16px; background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.1);
-  border-radius: 9px; color: var(--text); font: 500 15px var(--body); transition: border-color .2s;
+  color: var(--text); font: 500 15px var(--body); transition: border-color .2s;
 }
 input::placeholder { color: #55515b; }
 input:-webkit-autofill { -webkit-box-shadow: 0 0 0 100px var(--field) inset; -webkit-text-fill-color: var(--text); caret-color: var(--text); }
@@ -55,7 +55,7 @@ input[aria-invalid="true"] { border-color: var(--err); }
 .msg:empty { display: none; }
 
 .primary {
-  width: 100%; height: 50px; margin-top: 24px; border: 0; border-radius: 9px; background: #d4d3d8; color: #09080b;
+  width: 100%; height: 50px; margin-top: 24px; border: 0; background: #d4d3d8; color: #09080b;
   font: 700 16px var(--body); cursor: pointer; transition: background .2s;
   display: flex; align-items: center; justify-content: center; gap: 10px;
 }
@@ -70,70 +70,61 @@ input[aria-invalid="true"] { border-color: var(--err); }
 .dtabs { display: flex; align-items: center; gap: 24px; border-bottom: 1px solid rgba(255,255,255,.07); margin-bottom: 18px; }
 .dtabs button { background: none; border: 0; color: var(--muted); font: 600 14px var(--body); padding: 10px 0 12px; cursor: pointer; position: relative; transition: color .2s; }
 .dtabs button:hover, .dtabs button.on { color: var(--text); }
-.dtabs button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--text); border-radius: 1px; }
+.dtabs button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--text); }
 .dtabs .lic { margin-left: auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .dpage { display: none; }
 .dpage.on { display: block; animation: pgin .45s ease both; }
 @keyframes pgin { from { opacity: 0; transform: translateY(6px); } }
-.mseg { display: flex; gap: 2px; padding: 2px; border: 1px solid rgba(255,255,255,.1); border-radius: 6px; width: max-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; margin-bottom: 14px; }
-.mseg button { background: none; border: 0; color: #5d5964; font: 500 12.5px var(--body); padding: 6px 14px; border-radius: 4px; cursor: pointer; white-space: nowrap; transition: background .2s, color .2s; }
+.mseg { display: flex; gap: 2px; padding: 2px; border: 1px solid rgba(255,255,255,.1); width: max-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; margin-bottom: 14px; }
+.mseg button { background: none; border: 0; color: #5d5964; font: 500 12.5px var(--body); padding: 6px 14px; cursor: pointer; white-space: nowrap; transition: background .2s, color .2s; }
 .mseg button:hover { color: var(--text); }
 .mseg button.on { background: rgba(255,255,255,.08); color: var(--text); }
 #mbody { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
-#mbody .gb { background: rgba(12,11,15,.8); border: 1px solid rgba(255,255,255,.06); border-radius: 14px; padding: 0 14px 4px; min-width: 0; }
-#mbody .gb:last-child:nth-child(odd) { grid-column: 1 / -1; }
+#mbody .gb { background: rgba(12,11,15,.8); border: 1px solid rgba(255,255,255,.06); padding: 0 14px 4px; min-width: 0; }
+#mbody .gb.full { grid-column: 1 / -1; }
 #mbody .gb > label { display: block; padding: 14px 0 4px; border-bottom: 0; font-size: 12px; font-weight: 600; color: var(--muted); }
 #mbody .it { min-height: 46px; gap: 8px; font-size: 13px; }
 .it { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; font-size: 14px; }
 .it + .it { border-top: 1px solid rgba(255,255,255,.05); }
 .it.t { cursor: pointer; }
 .it > span { min-width: 0; line-height: 1.25; }
-.tg { width: 36px; height: 20px; border-radius: 5px; background: #0a090c; border: 1px solid rgba(255,255,255,.14); position: relative; flex: none; transition: .25s; }
-.tg::after { content: ""; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 3px; background: #5d5964; transition: .25s cubic-bezier(.4,0,.2,1); }
+.tg { width: 36px; height: 20px; background: #0a090c; border: 1px solid rgba(255,255,255,.14); position: relative; flex: none; transition: .25s; }
+.tg::after { content: ""; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; background: #5d5964; transition: .25s cubic-bezier(.4,0,.2,1); }
 .tg.on { background: #d4d3d8; border-color: #d4d3d8; }
 .tg.on::after { left: 19px; background: #0a090c; }
-.num-in { width: 100px; height: 34px; padding: 0 8px; background: #0a090c; border: 1px solid rgba(255,255,255,.12); border-radius: 6px; color: var(--text); font: 500 13px var(--body); text-align: center; outline: 0; }
+.num-in { width: 100px; height: 34px; padding: 0 8px; background: #0a090c; border: 1px solid rgba(255,255,255,.12); color: var(--text); font: 500 13px var(--body); text-align: center; outline: 0; }
 .num-in:focus { border-color: rgba(255,255,255,.4); }
 #mbody input.num-in { width: 72px !important; height: 32px; padding: 0 4px; font-size: 13px; }
 #mbody .kmw { display: flex; align-items: center; gap: 8px; flex: none; }
 #mbody .kmw input.num-in { width: 58px !important; }
 .dd { position: relative; }
-.sel { height: 34px; min-width: 108px; padding: 0 10px; background: #0a090c; border: 1px solid rgba(255,255,255,.12); border-radius: 6px; color: var(--text); font: 500 13px var(--body); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; }
+.sel { height: 34px; min-width: 108px; padding: 0 10px; background: #0a090c; border: 1px solid rgba(255,255,255,.12); color: var(--text); font: 500 13px var(--body); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; }
 .sel i { width: 5px; height: 5px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg) translate(-1px,-1px); transition: transform .15s; }
 .dd.open .sel i { transform: rotate(225deg) translate(-1px,-1px); }
-.dm { display: none; position: absolute; right: 0; top: calc(100% + 4px); min-width: 100%; max-height: 220px; overflow-y: auto; background: #0b0a0d; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: 3px; z-index: 8; box-shadow: 0 12px 30px rgba(0,0,0,.6); }
+.dm { display: none; position: absolute; right: 0; top: calc(100% + 4px); min-width: 100%; max-height: 220px; overflow-y: auto; background: #0b0a0d; border: 1px solid rgba(255,255,255,.12); padding: 3px; z-index: 8; box-shadow: 0 12px 30px rgba(0,0,0,.6); }
 .dd.open .dm { display: block; }
-.do { padding: 8px 10px; border-radius: 5px; cursor: pointer; white-space: nowrap; font-size: 13px; color: var(--muted); }
+.do { padding: 8px 10px; cursor: pointer; white-space: nowrap; font-size: 13px; color: var(--muted); }
 .do:hover { background: rgba(255,255,255,.06); }
 .do.on { color: var(--text); }
 #mbody .sel { min-width: 76px; height: 32px; padding: 0 8px; }
 #mbody .kmw .sel { min-width: 66px; }
 .cfgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
-.cfgc { background: rgba(12,11,15,.8); border: 1px solid rgba(255,255,255,.06); border-radius: 14px; padding: 16px 18px; position: relative; transition: border-color .2s, transform .25s; }
-.cfgc:hover { border-color: rgba(255,255,255,.14); transform: translateY(-2px); }
-.cfgc b { display: block; font-size: 14px; margin-bottom: 3px; }
-.cfgc p { font-size: 12.5px; color: var(--muted); line-height: 1.4; margin-bottom: 12px; }
-.cfgrow { display: flex; gap: 8px; }
-.cfgrow button { flex: 1; height: 36px; border-radius: 8px; border: 1px solid rgba(255,255,255,.12); background: none; color: var(--text); font: 600 12.5px var(--body); cursor: pointer; }
-.cfgrow button:hover { background: rgba(255,255,255,.06); }
-.cfgrow .p { background: #d4d3d8; color: #09080b; border-color: #d4d3d8; }
-.cfgrow .d { color: #d96a73; }
-.mk { min-height: 120px; display: grid; place-content: center; justify-items: center; gap: 6px; border: 1px dashed rgba(255,255,255,.14); border-radius: 14px; color: var(--muted); cursor: pointer; background: none; font: 500 13px var(--body); transition: .2s; }
+.mk { min-height: 120px; display: grid; place-content: center; justify-items: center; gap: 6px; border: 1px dashed rgba(255,255,255,.14); color: var(--muted); cursor: pointer; background: none; font: 500 13px var(--body); transition: .2s; }
 .mk:hover { color: var(--text); border-color: rgba(255,255,255,.3); }
 .mk i { font-style: normal; font-size: 26px; line-height: 1; }
 .ov { position: fixed; inset: 0; background: rgba(0,0,0,.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 30; }
 .ov.open { display: flex; }
-.sheet { width: calc(100% - 40px); max-width: 320px; max-height: 86vh; overflow: auto; background: #0b0a0d; border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 18px; animation: pgin .25s ease both; }
+.sheet { width: calc(100% - 40px); max-width: 320px; max-height: 86vh; overflow: auto; background: #0b0a0d; border: 1px solid rgba(255,255,255,.1); padding: 18px; animation: pgin .25s ease both; }
 .mh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 .mh b { font-size: 15px; }
 .x { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 15px; }
 .sheet p { color: var(--muted); font-size: 13px; line-height: 1.45; margin-bottom: 10px; }
-.fi { width: 100%; height: 42px; margin-bottom: 10px; padding: 0 12px; background: #050406; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; color: var(--text); font: 500 14px var(--body); }
+.fi { width: 100%; height: 42px; margin-bottom: 10px; padding: 0 12px; background: #050406; border: 1px solid rgba(255,255,255,.12); color: var(--text); font: 500 14px var(--body); }
 .btns { display: flex; gap: 8px; margin-top: 16px; }
-.btns button { flex: 1; height: 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,.12); background: none; color: var(--text); font: 600 13px var(--body); cursor: pointer; }
+.btns button { flex: 1; height: 40px; border: 1px solid rgba(255,255,255,.12); background: none; color: var(--text); font: 600 13px var(--body); cursor: pointer; }
 .btns .p { background: #d4d3d8; color: #09080b; border-color: #d4d3d8; }
 .btns .p.d { background: #8f1d27; border-color: #8f1d27; color: #e6dfe0; }
-.dt { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 10px); background: #0b0a0d; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: 9px 14px; font-size: 13px; opacity: 0; pointer-events: none; transition: .25s; z-index: 40; }
+.dt { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 10px); background: #0b0a0d; border: 1px solid rgba(255,255,255,.12); padding: 9px 14px; font-size: 13px; opacity: 0; pointer-events: none; transition: .25s; z-index: 40; }
 .dt.on { opacity: 1; transform: translate(-50%, 0); }
 .empty { font-size: 13px; color: #5d5964; grid-column: 1 / -1; padding: 6px 0; }
 .bgfx { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
@@ -155,14 +146,19 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
   .it { min-height: 56px; }
   .num-in { height: 38px; font-size: 16px; }
   .cfgs { grid-template-columns: 1fr; }
-  .cfgc:hover { transform: none; }
   .sheet { padding: 16px; }
   .fi { font-size: 16px; }
+  #mbody .kmw { gap: 10px; }
+  #mbody .kmw input.num-in { width: 64px !important; }
+  #mbody .kmw .sel { min-width: 72px; height: 34px; padding: 0 8px; }
+  #mbody .it { gap: 10px; }
 }
 </style>
 </head>
 <body>
 <div class="bgfx" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><div class="dots"></div></div>
+
+<header><span>vilee</span></header>
 
 <main>
   <div class="stack" id="stack">
@@ -299,7 +295,6 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     dEl.classList.add("on");
     renderMain();
     renderCfgs();
-    loadCfgs();
   }
 
   var ovEl = $("ov"), sheet = $("sheet");
@@ -309,22 +304,21 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeM(); });
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
-  /* ---------- vilee config schema ---------- */
+
   var ANIM_SETS = ["default", "zombie", "zombieclassic", "ninja", "robot", "levitation", "stylish", "cartoony", "superhero", "elder", "toy", "oldschool"];
   var MODES = ["toggle", "hold", "always"];
+  var BODYPARTS = ["head", "uppertorso", "lowertorso", "leftarm", "rightarm", "leftleg", "rightleg"];
 
   var DEFAULTS = {
     triggerbot: { mode: "toggle", keybind: "f1", delayMs: 0, shotDelayMs: 80, burstDurationMs: 180, partRadius: 1.5, holdMs: 30, maxRange: 0, hitchance: 100 },
-    camlock: { mode: "toggle", keybind: "q", smoothness: 18, acquireRadius: 160, stopRadius: 2 },
+    camlock: { mode: "toggle", keybind: "q", smoothness: 18, acquireRadius: 160, stopRadius: 2, bodypart: "uppertorso", closestPoint: false, closestPointScale: 1 },
     silentAim: {
       mode: "always", keybind: "rbutton", fov: 15.5, drawFov: true, maxRange: 0,
       spreadScaleRevolver: 1, spreadScaleTacticalShotgun: 0.5385, spreadScaleDoubleBarrel: 0.70,
       predictionX: 0, predictionY: 0, predictionZ: 0, hitchance: 100,
-      closestPoint: false, closestPointScale: 1
+      closestPoint: false, closestPointScale: 1, bodypart: "uppertorso"
     },
-    animation: { idle: "zombie", run: "zombie", walk: "default", jump: "ninja", fall: "oldschool" },
-    hitboxExpander: { enabled: false, sizeX: 35, sizeY: 55, sizeZ: 55, fov: 80, reparentBlood: true, armorFixEnabled: true, bloodSizeDown: true },
-    infRange: { enabled: false, range: 100000 }
+    animation: { idle: "zombie", run: "zombie", walk: "default", jump: "ninja", fall: "oldschool" }
   };
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
@@ -341,6 +335,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     function kb(k, d) { return typeof k === "string" && k.trim() ? k.trim().toLowerCase() : d; }
     function md(k, d) { return MODES.indexOf(k) >= 0 ? k : d; }
     function an(k, d) { return ANIM_SETS.indexOf(k) >= 0 ? k : d; }
+    function bp(k, d) { return BODYPARTS.indexOf(k) >= 0 ? k : d; }
 
     var tb = c.triggerbot = Object.assign({}, DEFAULTS.triggerbot, c.triggerbot || {});
     tb.mode = md(tb.mode, "toggle"); tb.keybind = kb(tb.keybind, "f1");
@@ -351,6 +346,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     var cm = c.camlock = Object.assign({}, DEFAULTS.camlock, c.camlock || {});
     cm.mode = md(cm.mode, "toggle"); cm.keybind = kb(cm.keybind, "q");
     cm.smoothness = cl(cm.smoothness, 0, 100, 18); cm.acquireRadius = cl(cm.acquireRadius, 1, 1000, 160); cm.stopRadius = cl(cm.stopRadius, 0.1, 100, 2);
+    cm.bodypart = bp(cm.bodypart, "uppertorso"); cm.closestPoint = !!cm.closestPoint; cm.closestPointScale = cl(cm.closestPointScale, 0, 1, 1);
 
     var sa = c.silentAim = Object.assign({}, DEFAULTS.silentAim, c.silentAim || {});
     sa.mode = md(sa.mode, "always"); sa.keybind = kb(sa.keybind, "rbutton");
@@ -359,17 +355,11 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     sa.predictionX = cl(sa.predictionX, -1, 1, 0); sa.predictionY = cl(sa.predictionY, -1, 1, 0); sa.predictionZ = cl(sa.predictionZ, -1, 1, 0);
     sa.hitchance = cl(sa.hitchance, 0, 100, 100);
     sa.closestPoint = !!sa.closestPoint; sa.closestPointScale = cl(sa.closestPointScale, 0, 1, 1);
+    sa.bodypart = bp(sa.bodypart, "uppertorso");
 
     var an2 = c.animation = Object.assign({}, DEFAULTS.animation, c.animation || {});
     an2.idle = an(an2.idle, "zombie"); an2.run = an(an2.run, "zombie"); an2.walk = an(an2.walk, "default"); an2.jump = an(an2.jump, "ninja"); an2.fall = an(an2.fall, "oldschool");
-
-    var hb = c.hitboxExpander = Object.assign({}, DEFAULTS.hitboxExpander, c.hitboxExpander || {});
-    hb.enabled = !!hb.enabled; hb.sizeX = cl(hb.sizeX, 0.05, 64, 35); hb.sizeY = cl(hb.sizeY, 0.05, 64, 55); hb.sizeZ = cl(hb.sizeZ, 0.05, 64, 55); hb.fov = cl(hb.fov, 1, 1000, 80);
-    hb.reparentBlood = !!hb.reparentBlood; hb.armorFixEnabled = !!hb.armorFixEnabled; hb.bloodSizeDown = !!hb.bloodSizeDown;
-
-    var ir = c.infRange = Object.assign({}, DEFAULTS.infRange, c.infRange || {});
-    ir.enabled = !!ir.enabled; ir.range = cl(ir.range, 100, 10000000, 100000);
-    return { triggerbot: tb, camlock: cm, silentAim: sa, animation: an2, hitboxExpander: hb, infRange: ir };
+    return { triggerbot: tb, camlock: cm, silentAim: sa, animation: an2 };
   }
 
   var CONFIG = clone(DEFAULTS), saveT = null;
@@ -380,7 +370,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
   function getPath(o, p) { return p.split(".").reduce(function (a, k) { return a ? a[k] : undefined; }, o); }
   function setPath(o, p, v) { var sp = p.split("."), c = o, i; for (i = 0; i < sp.length - 1; i++) { if (!c[sp[i]] || typeof c[sp[i]] !== "object") c[sp[i]] = {}; c = c[sp[i]]; } c[sp[sp.length - 1]] = v; }
 
-  /* ---------- main sections ---------- */
+
   var SECTIONS = {
     triggerbot: [
       ["General", [["triggerbot.keybind", "keymode", "Keybind", "triggerbot.mode", MODES]]],
@@ -397,16 +387,24 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
       ]]
     ],
     camlock: [
-      ["General", [["camlock.keybind", "keymode", "Keybind", "camlock.mode", MODES]]],
+      ["General", [
+        ["camlock.keybind", "keymode", "Keybind", "camlock.mode", MODES],
+        ["camlock.bodypart", "sel", "Bodypart", BODYPARTS]
+      ]],
       ["Aim", [
         ["camlock.smoothness", "sl", "Smoothness", 0, 100, 1, ""],
         ["camlock.acquireRadius", "sl", "Acquire radius", 1, 1000, 5, "px"],
         ["camlock.stopRadius", "sl", "Stop radius", 0.1, 100, 0.1, ""]
+      ]],
+      ["Closest point", [
+        ["camlock.closestPoint", "tg", "Closest point"],
+        ["camlock.closestPointScale", "sl", "Scale", 0, 1, 0.05, ""]
       ]]
     ],
     silentAim: [
       ["General", [
         ["silentAim.keybind", "keymode", "Keybind", "silentAim.mode", MODES],
+        ["silentAim.bodypart", "sel", "Bodypart", BODYPARTS],
         ["silentAim.drawFov", "tg", "Show FOV circle"],
         ["silentAim.fov", "sl", "FOV", 0.5, 200, 0.5, "studs"],
         ["silentAim.maxRange", "sl", "Max range (0 = off)", 0, 5000, 5, ""],
@@ -414,12 +412,12 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
       ]],
       ["Closest point", [
         ["silentAim.closestPoint", "tg", "Closest point"],
-        ["silentAim.closestPointScale", "sl", "Scale (1 = center, 0 = surface)", 0, 1, 0.05, ""]
+        ["silentAim.closestPointScale", "sl", "Scale", 0, 1, 0.05, ""]
       ]],
       ["Prediction", [
-        ["silentAim.predictionX", "sl", "X", -1, 1, 0.01, "s"],
-        ["silentAim.predictionY", "sl", "Y", -1, 1, 0.01, "s"],
-        ["silentAim.predictionZ", "sl", "Z", -1, 1, 0.01, "s"]
+        ["silentAim.predictionX", "sl", "X", -1, 1, 0.01, ""],
+        ["silentAim.predictionY", "sl", "Y", -1, 1, 0.01, ""],
+        ["silentAim.predictionZ", "sl", "Z", -1, 1, 0.01, ""]
       ]],
       ["Spread", [
         ["silentAim.spreadScaleRevolver", "sl", "Revolver", 0, 5, 0.01, "x"],
@@ -435,35 +433,13 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
         ["animation.jump", "sel", "Jump", ANIM_SETS],
         ["animation.fall", "sel", "Fall", ANIM_SETS]
       ]]
-    ],
-    hitboxExpander: [
-      ["General", [
-        ["hitboxExpander.enabled", "tg", "Enabled"],
-        ["hitboxExpander.sizeX", "sl", "Size X", 0.05, 64, 1, ""],
-        ["hitboxExpander.sizeY", "sl", "Size Y", 0.05, 64, 1, ""],
-        ["hitboxExpander.sizeZ", "sl", "Size Z", 0.05, 64, 1, ""],
-        ["hitboxExpander.fov", "sl", "FOV", 1, 1000, 5, "px"]
-      ]],
-      ["Extras", [
-        ["hitboxExpander.reparentBlood", "tg", "Reparent blood"],
-        ["hitboxExpander.armorFixEnabled", "tg", "Armor fix"],
-        ["hitboxExpander.bloodSizeDown", "tg", "Blood size down"]
-      ]]
-    ],
-    infRange: [
-      ["Infinite range", [
-        ["infRange.enabled", "tg", "Enabled"],
-        ["infRange.range", "sl", "Range", 100, 1000000, 1000, ""]
-      ]]
     ]
   };
   var SUBS = [
     ["triggerbot", "Triggerbot"],
     ["camlock", "Camlock"],
     ["silentAim", "Silent aim"],
-    ["animation", "Animations"],
-    ["hitboxExpander", "Hitbox"],
-    ["infRange", "Inf range"]
+    ["animation", "Animations"]
   ];
   var msub = "triggerbot";
 
@@ -546,71 +522,29 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     [].forEach.call($("mseg").children, function (b) { b.classList.toggle("on", b.dataset.s === msub); });
     var body = $("mbody"); body.innerHTML = "";
     (SECTIONS[msub] || []).forEach(function (sec) {
-      var box = document.createElement("div"); box.className = "gb"; box.innerHTML = "<label>" + esc(sec[0]) + "</label>";
+      var box = document.createElement("div");
+      box.className = "gb" + (sec[0] === "General" || sec[0] === "Spread" ? " full" : "");
+      box.innerHTML = "<label>" + esc(sec[0]) + "</label>";
       sec[1].forEach(function (it) { box.appendChild(mrow(it)); });
       body.appendChild(box);
     });
   }
 
-  /* ---------- tabs ---------- */
+
   $("dtabs").addEventListener("click", function (e) {
     var t = e.target.dataset && e.target.dataset.t; if (!t) return;
     [].forEach.call($("dtabs").querySelectorAll("button"), function (b) { b.classList.toggle("on", b === e.target); });
     [].forEach.call(dEl.querySelectorAll(".dpage"), function (p) { p.classList.toggle("on", p.id === "t-" + t); });
-    if (t === "configs") loadCfgs();
   });
 
-  /* ---------- configs library ---------- */
-  var CFGS = [];
-  function loadCfgs() {
-    api.get("/api/configs").then(function (r) {
-      CFGS = (r && r.configs) || [];
-      renderCfgs();
-    }).catch(function () { renderCfgs(); });
-  }
+
   function renderCfgs() {
     var box = $("cfgs");
-    var cards = CFGS.map(function (c) {
-      var d = c.created_at ? String(c.created_at).slice(0, 10) : "";
-      return '<div class="cfgc" data-id="' + c.id + '"><b>' + esc(c.name || "Untitled") + '</b><p>' + esc(d) + '</p>' +
-        '<div class="cfgrow"><button class="p" data-a="load">Load</button><button class="d" data-a="del">Delete</button></div></div>';
-    }).join("");
-    box.innerHTML = cards + '<button class="mk" id="mkCfg"><i>+</i>Save current config</button>';
-    $("mkCfg").onclick = cfgSave;
+    box.innerHTML = '<div class="empty" style="grid-column:1/-1;text-align:center;padding:40px 0;filter:grayscale(1);">under dev</div>';
+    box.querySelector(".empty").addEventListener("click", function () {
+      dtoast("Configs are under development");
+    });
   }
-  function cfgSave() {
-    openM('<div class="mh"><b>Save current config</b><button class="x" id="cx">\u2715</button></div>' +
-      '<p>The current dashboard settings are stored as a named config.</p>' +
-      '<input class="fi" id="fn" maxlength="40" placeholder="Config name" spellcheck="false">' +
-      '<div class="btns"><button id="no">Cancel</button><button class="p" id="ok">Save</button></div>');
-    $("cx").onclick = $("no").onclick = closeM;
-    $("ok").onclick = function () {
-      var n = $("fn").value.trim(); if (!n) { $("fn").focus(); return; }
-      api.post("/api/configs", { name: n, data: normalize(CONFIG) }).then(function (r) {
-        if (r && r.success) { closeM(); dtoast("Saved " + n); loadCfgs(); }
-        else dtoast((r && r.detail) || "Failed");
-      }).catch(function () { dtoast("Can\u2019t reach server"); });
-    };
-    setTimeout(function () { $("fn").focus(); }, 60);
-  }
-  $("cfgs").addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-a]"); if (!b) return;
-    var card = b.closest(".cfgc"); if (!card) return;
-    var id = +card.dataset.id, c = CFGS.filter(function (x) { return +x.id === id; })[0]; if (!c) return;
-    if (b.dataset.a === "load") {
-      CONFIG = normalize(deepMerge(DEFAULTS, c.data || {}));
-      renderMain(); save(); dtoast("Loaded " + (c.name || "config"));
-    } else if (b.dataset.a === "del") {
-      openM('<div class="mh"><b>Delete config</b><button class="x" id="cx">\u2715</button></div><p>' + esc(c.name) + ' will be removed. This can\u2019t be undone.</p><div class="btns"><button id="no">Cancel</button><button class="p d" id="yes">Delete</button></div>');
-      $("cx").onclick = $("no").onclick = closeM;
-      $("yes").onclick = function () {
-        closeM();
-        api.del("/api/configs/" + id).then(function (r) {
-          if (r && r.success) { dtoast("Deleted"); loadCfgs(); } else dtoast("Failed");
-        }).catch(function () { dtoast("Can\u2019t reach server"); });
-      };
-    }
-  });
 
   stack.style.visibility = "hidden";
   api.get("/api/me").then(function (me) {
