@@ -60,6 +60,44 @@ DATABASE_URL = os.environ.get(
 BOT_SHARED_SECRET = os.environ.get("BOT_SHARED_SECRET", "change-me-please")
 
 
+# ---------------------------------------------------------------------------
+# Response signing: auth-status replies are ECDSA P-256 signed over
+# "client_id|session_token|nonce|0|1" so a fake/MitM server cannot forge
+# authenticated=true (the client verifies with the embedded public key).
+# ---------------------------------------------------------------------------
+from cryptography.hazmat.primitives import hashes as _hashes, serialization as _serialization
+from cryptography.hazmat.primitives.asymmetric import ec as _ec
+from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature as _decode_dss
+
+
+def _load_sign_key():
+    pem = os.environ.get("VILE_SIGN_KEY", "").replace("\\n", "\n")
+    if not pem:
+        key_path = BASE_DIR / "signing_key.pem"
+        if key_path.exists():
+            pem = key_path.read_text()
+    if not pem:
+        print("WARNING: no signing key (VILE_SIGN_KEY / signing_key.pem); auth-status will be rejected by clients", flush=True)
+        return None
+    try:
+        return _serialization.load_pem_private_key(pem.encode(), password=None)
+    except Exception as e:
+        print(f"signing key load failed: {e}", flush=True)
+        return None
+
+
+_SIGN_KEY = _load_sign_key()
+
+
+def _sign_status(client_id: str, session_token: str, nonce: str, authenticated: bool) -> str:
+    if _SIGN_KEY is None:
+        return ""
+    msg = f"{client_id}|{session_token}|{nonce}|{1 if authenticated else 0}".encode()
+    der = _SIGN_KEY.sign(msg, _ec.ECDSA(_hashes.SHA256()))
+    r, s = _decode_dss(der)
+    return (r.to_bytes(32, "big") + s.to_bytes(32, "big")).hex()
+
+
 def get_db():
     return psycopg2.connect(DATABASE_URL)
 
@@ -151,6 +189,7 @@ class ClientRegister(BaseModel):
 class ClientAuthStatus(BaseModel):
     client_id: str
     session_token: Optional[str] = None
+    nonce: Optional[str] = None
 
 class ClientAuthenticate(BaseModel):
     client_id: str
@@ -580,14 +619,18 @@ async def client_auth_status(data: ClientAuthStatus):
             (data.client_id, data.session_token),
         )
         result = cur.fetchone()
+        nonce = data.nonce or ""
+        token = data.session_token or ""
         if not result:
             db.close()
-            return {"authenticated": False, "error": "Invalid credentials"}
+            return {"authenticated": False, "error": "Invalid credentials", "nonce": nonce,
+                    "sig": _sign_status(data.client_id, token, nonce, False)}
         authenticated, lic_key, hwid = result
         cur.execute("UPDATE clients SET last_ping=%s WHERE client_id=%s", (_now(), data.client_id))
         db.commit()
         db.close()
-        return {"authenticated": bool(authenticated), "license_key": lic_key, "hwid": hwid}
+        return {"authenticated": bool(authenticated), "license_key": lic_key, "hwid": hwid,
+                "nonce": nonce, "sig": _sign_status(data.client_id, token, nonce, bool(authenticated))}
     except Exception as e:
         try: db.close()
         except: pass
