@@ -314,6 +314,8 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
   var FOVMODES = ["2d", "3d"];
   var POVS = ["firstperson", "thirdperson"];
   var BODYPARTS = ["head", "uppertorso", "lowertorso", "leftarm", "rightarm", "leftleg", "rightleg"];
+  var NAMEPOS = ["top", "bottom"];
+  var FONTS = ["Bahnschrift", "Segoe UI", "Verdana", "Tahoma", "Trebuchet MS", "Consolas", "Arial", "Impact"];
 
   var DEFAULTS = {
     triggerbot: { enabled: true, mode: "toggle", keybind: "f1", targeting: "humanoid", fov: 15.5, drawFov: true, fovMode: "2d", delayMs: 0, shotDelayMs: 80, burstDurationMs: 180, partRadius: 1.5, holdMs: 30, maxRange: 0, hitchance: 100 },
@@ -322,13 +324,14 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
       magnetic: { enabled: true, mode: "always", keybind: "x", strength: 20, fov: 15.5, drawFov: true, fovMode: "2d", povEnabled: false, pov: "firstperson" }
     },
     silentAim: {
-      enabled: true, mode: "always", keybind: "rbutton", fov: 15.5, drawFov: true, fovMode: "3d", deadAheadTracer: false, maxRange: 0,
+      enabled: true, mode: "always", keybind: "rbutton", fov: 15.5, drawFov: true, fovMode: "3d", clientBulletRedirection: false, maxRange: 0,
       spreadScaleRevolver: 1, spreadScaleTacticalShotgun: 0.5385, spreadScaleDoubleBarrel: 0.70,
       predictionX: 0, predictionY: 0, predictionZ: 0, hitchance: 100,
       closestPoint: false, closestPointScale: 1, bodypart: "uppertorso"
     },
     animation: { enabled: true, idle: "zombie", run: "zombie", walk: "default", jump: "ninja", fall: "oldschool" },
-    walkSpeed: { enabled: true, speed: 120 }
+    walkSpeed: { enabled: true, speed: 120 },
+    visuals: { enabled: false, box: true, name: true, distance: true, namePos: "top", font: "Bahnschrift", fontSize: 13 }
   };
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
@@ -349,6 +352,8 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     function tgt(k, d) { return TARGETING.indexOf(k) >= 0 ? k : d; }
     function fv(k, d) { return FOVMODES.indexOf(k) >= 0 ? k : d; }
     function pv(k, d) { return POVS.indexOf(k) >= 0 ? k : d; }
+    function np(k, d) { return NAMEPOS.indexOf(k) >= 0 ? k : d; }
+    function ft(k, d) { return FONTS.indexOf(k) >= 0 ? k : d; }
 
     var tb = c.triggerbot = Object.assign({}, DEFAULTS.triggerbot, c.triggerbot || {});
     tb.enabled = !!tb.enabled; tb.mode = md(tb.mode, "toggle"); tb.keybind = kb(tb.keybind, "f1");
@@ -371,10 +376,11 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     mg.drawFov = !!mg.drawFov; mg.fovMode = fv(mg.fovMode, "2d");
     mg.povEnabled = !!mg.povEnabled; mg.pov = pv(mg.pov, "firstperson");
 
-    var sa = c.silentAim = Object.assign({}, DEFAULTS.silentAim, c.silentAim || {});
+    var saIn = c.silentAim || {};
+    var sa = c.silentAim = Object.assign({}, DEFAULTS.silentAim, saIn);
     sa.enabled = !!sa.enabled; sa.mode = md(sa.mode, "always"); sa.keybind = kb(sa.keybind, "rbutton");
     sa.fov = cl(sa.fov, 0.5, 200, 15.5); sa.drawFov = !!sa.drawFov; sa.fovMode = fv(sa.fovMode, "3d");
-    sa.deadAheadTracer = !!sa.deadAheadTracer; sa.maxRange = cl(sa.maxRange, 0, 5000, 0);
+    sa.clientBulletRedirection = !!(saIn.clientBulletRedirection !== undefined ? saIn.clientBulletRedirection : saIn.deadAheadTracer); delete sa.deadAheadTracer; sa.maxRange = cl(sa.maxRange, 0, 5000, 0);
     sa.spreadScaleRevolver = cl(sa.spreadScaleRevolver, 0, 5, 1); sa.spreadScaleTacticalShotgun = cl(sa.spreadScaleTacticalShotgun, 0, 5, 0.5385); sa.spreadScaleDoubleBarrel = cl(sa.spreadScaleDoubleBarrel, 0, 5, 0.7);
     sa.predictionX = cl(sa.predictionX, -1, 1, 0); sa.predictionY = cl(sa.predictionY, -1, 1, 0); sa.predictionZ = cl(sa.predictionZ, -1, 1, 0);
     sa.hitchance = cl(sa.hitchance, 0, 100, 100);
@@ -388,7 +394,11 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     var ws = c.walkSpeed = Object.assign({}, DEFAULTS.walkSpeed, c.walkSpeed || {});
     ws.enabled = !!ws.enabled; ws.speed = cl(ws.speed, 1, 1000, 120);
 
-    return { triggerbot: tb, aimAssist: aa, silentAim: sa, animation: an2, walkSpeed: ws };
+    var vi = c.visuals = Object.assign({}, DEFAULTS.visuals, c.visuals || {});
+    vi.enabled = !!vi.enabled; vi.box = !!vi.box; vi.name = !!vi.name; vi.distance = !!vi.distance;
+    vi.namePos = np(vi.namePos, "top"); vi.font = ft(vi.font, "Bahnschrift"); vi.fontSize = cl(vi.fontSize, 8, 28, 13);
+
+    return { triggerbot: tb, aimAssist: aa, silentAim: sa, animation: an2, walkSpeed: ws, visuals: vi };
   }
 
   var CONFIG = clone(DEFAULTS), saveT = null;
@@ -457,7 +467,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
         ["silentAim.drawFov", "tg", "Show FOV"],
         ["silentAim.fov", "sl", "FOV", 0.5, 200, "studs"],
         ["silentAim.fovMode", "sel", "FOV mode", FOVMODES],
-        ["silentAim.deadAheadTracer", "tg", "Dead ahead tracer"],
+        ["silentAim.clientBulletRedirection", "tg", "Client bullet redirection"],
         ["silentAim.maxRange", "sl", "Max range (0 = off)", 0, 5000, ""],
         ["silentAim.hitchance", "sl", "Hitchance", 0, 100, "%"]
       ], true],
@@ -491,12 +501,24 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
         ["walkSpeed.enabled", "tg", "Enabled"],
         ["walkSpeed.speed", "sl", "Speed", 1, 1000, ""]
       ], true]
+    ],
+    visuals: [
+      ["Visuals", [
+        ["visuals.enabled", "tg", "Enabled"],
+        ["visuals.box", "tg", "Bounding box"],
+        ["visuals.name", "tg", "Name"],
+        ["visuals.distance", "tg", "Distance"],
+        ["visuals.namePos", "sel", "Name position", NAMEPOS],
+        ["visuals.font", "sel", "Font", FONTS],
+        ["visuals.fontSize", "sl", "Font size", 8, 28, "px"]
+      ], true]
     ]
   };
   var SUBS = [
     ["triggerbot", "Triggerbot"],
     ["aimAssist", "Aim assist"],
     ["silentAim", "Silent aim"],
+    ["visuals", "Visuals"],
     ["animation", "Animations"],
     ["walkSpeed", "Walk speed"]
   ];
