@@ -316,13 +316,13 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
   var BODYPARTS = ["head", "uppertorso", "lowertorso", "leftarm", "rightarm", "leftleg", "rightleg"];
 
   var DEFAULTS = {
-    triggerbot: { mode: "toggle", keybind: "f1", targeting: "humanoid", fov: 15.5, drawFov: true, fovMode: "2d", delayMs: 0, shotDelayMs: 80, burstDurationMs: 180, partRadius: 1.5, holdMs: 30, maxRange: 0, hitchance: 100 },
+    triggerbot: { enabled: true, mode: "toggle", keybind: "f1", targeting: "humanoid", fov: 15.5, drawFov: true, fovMode: "2d", delayMs: 0, shotDelayMs: 80, burstDurationMs: 180, partRadius: 1.5, holdMs: 30, maxRange: 0, hitchance: 100 },
     aimAssist: {
-      mode: "toggle", keybind: "q", smoothness: 18, acquireRadius: 160, stopRadius: 2, bodypart: "uppertorso", closestPoint: false, closestPointScale: 1, povEnabled: false, pov: "firstperson",
-      magnetic: { mode: "always", keybind: "x", strength: 20, fov: 15.5, drawFov: true, fovMode: "2d", povEnabled: false, pov: "firstperson" }
+      enabled: true, mode: "toggle", keybind: "q", smoothness: 18, acquireRadius: 160, stopRadius: 2, bodypart: "uppertorso", closestPoint: false, closestPointScale: 1, povEnabled: false, pov: "firstperson",
+      magnetic: { enabled: true, mode: "always", keybind: "x", strength: 20, fov: 15.5, drawFov: true, fovMode: "2d", povEnabled: false, pov: "firstperson" }
     },
     silentAim: {
-      mode: "always", keybind: "rbutton", fov: 15.5, drawFov: true, fovMode: "3d", deadAheadTracer: false, maxRange: 0,
+      enabled: true, mode: "always", keybind: "rbutton", fov: 15.5, drawFov: true, fovMode: "3d", deadAheadTracer: false, maxRange: 0,
       spreadScaleRevolver: 1, spreadScaleTacticalShotgun: 0.5385, spreadScaleDoubleBarrel: 0.70,
       predictionX: 0, predictionY: 0, predictionZ: 0, hitchance: 100,
       closestPoint: false, closestPointScale: 1, bodypart: "uppertorso"
@@ -351,7 +351,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     function pv(k, d) { return POVS.indexOf(k) >= 0 ? k : d; }
 
     var tb = c.triggerbot = Object.assign({}, DEFAULTS.triggerbot, c.triggerbot || {});
-    tb.mode = md(tb.mode, "toggle"); tb.keybind = kb(tb.keybind, "f1");
+    tb.enabled = !!tb.enabled; tb.mode = md(tb.mode, "toggle"); tb.keybind = kb(tb.keybind, "f1");
     tb.targeting = tgt(tb.targeting, "humanoid"); tb.fov = cl(tb.fov, 0.5, 200, 15.5);
     tb.drawFov = !!tb.drawFov; tb.fovMode = fv(tb.fovMode, "2d");
     tb.delayMs = cl(tb.delayMs, 0, 2000, 0); tb.shotDelayMs = cl(tb.shotDelayMs, 0, 5000, 80);
@@ -361,18 +361,18 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     var aa = c.aimAssist = Object.assign({}, DEFAULTS.aimAssist, c.aimAssist || c.camlock || {});
     aa.magnetic = Object.assign({}, DEFAULTS.aimAssist.magnetic, aa.magnetic || {});
     delete c.camlock;
-    aa.mode = md(aa.mode, "toggle"); aa.keybind = kb(aa.keybind, "q");
+    aa.enabled = !!aa.enabled; aa.mode = md(aa.mode, "toggle"); aa.keybind = kb(aa.keybind, "q");
     aa.smoothness = cl(aa.smoothness, 0, 100, 18); aa.acquireRadius = cl(aa.acquireRadius, 1, 1000, 160); aa.stopRadius = cl(aa.stopRadius, 0.1, 100, 2);
     aa.bodypart = bp(aa.bodypart, "uppertorso"); aa.closestPoint = !!aa.closestPoint; aa.closestPointScale = cl(aa.closestPointScale, 0, 1, 1);
     aa.povEnabled = !!aa.povEnabled; aa.pov = pv(aa.pov, "firstperson");
     var mg = aa.magnetic;
-    mg.mode = md(mg.mode, "always"); mg.keybind = kb(mg.keybind, "x");
+    mg.enabled = !!mg.enabled; mg.mode = md(mg.mode, "always"); mg.keybind = kb(mg.keybind, "x");
     mg.strength = cl(mg.strength, 0, 100, 20); mg.fov = cl(mg.fov, 0.5, 200, 15.5);
     mg.drawFov = !!mg.drawFov; mg.fovMode = fv(mg.fovMode, "2d");
     mg.povEnabled = !!mg.povEnabled; mg.pov = pv(mg.pov, "firstperson");
 
     var sa = c.silentAim = Object.assign({}, DEFAULTS.silentAim, c.silentAim || {});
-    sa.mode = md(sa.mode, "always"); sa.keybind = kb(sa.keybind, "rbutton");
+    sa.enabled = !!sa.enabled; sa.mode = md(sa.mode, "always"); sa.keybind = kb(sa.keybind, "rbutton");
     sa.fov = cl(sa.fov, 0.5, 200, 15.5); sa.drawFov = !!sa.drawFov; sa.fovMode = fv(sa.fovMode, "3d");
     sa.deadAheadTracer = !!sa.deadAheadTracer; sa.maxRange = cl(sa.maxRange, 0, 5000, 0);
     sa.spreadScaleRevolver = cl(sa.spreadScaleRevolver, 0, 5, 1); sa.spreadScaleTacticalShotgun = cl(sa.spreadScaleTacticalShotgun, 0, 5, 0.5385); sa.spreadScaleDoubleBarrel = cl(sa.spreadScaleDoubleBarrel, 0, 5, 0.7);
@@ -402,6 +402,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
   var SECTIONS = {
     triggerbot: [
       ["General", [
+        ["triggerbot.enabled", "tg", "Enabled"],
         ["triggerbot.keybind", "keymode", "Keybind", "triggerbot.mode", MODES],
         ["triggerbot.targeting", "sel", "Targeting", TARGETING],
         ["triggerbot.drawFov", "tg", "Show FOV"],
@@ -422,6 +423,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     ],
     aimAssist: [
       ["General", [
+        ["aimAssist.enabled", "tg", "Enabled"],
         ["aimAssist.keybind", "keymode", "Keybind", "aimAssist.mode", MODES],
         ["aimAssist.bodypart", "sel", "Bodypart", BODYPARTS],
         ["aimAssist.povEnabled", "tg", "POV only"],
@@ -437,6 +439,7 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
         ["aimAssist.closestPointScale", "sl", "Scale", 0, 1, ""]
       ]],
       ["Magnetic", [
+        ["aimAssist.magnetic.enabled", "tg", "Enabled"],
         ["aimAssist.magnetic.keybind", "keymode", "Keybind", "aimAssist.magnetic.mode", MODES],
         ["aimAssist.magnetic.strength", "sl", "Strength", 0, 100, "%"],
         ["aimAssist.magnetic.fov", "sl", "FOV", 0.5, 200, "studs"],
@@ -448,12 +451,13 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     ],
     silentAim: [
       ["General", [
+        ["silentAim.enabled", "tg", "Enabled"],
         ["silentAim.keybind", "keymode", "Keybind", "silentAim.mode", MODES],
         ["silentAim.bodypart", "sel", "Bodypart", BODYPARTS],
         ["silentAim.drawFov", "tg", "Show FOV"],
         ["silentAim.fov", "sl", "FOV", 0.5, 200, "studs"],
         ["silentAim.fovMode", "sel", "FOV mode", FOVMODES],
-        ["silentAim.deadAheadTracer", "tg", "client bullet redirection (not done, dont use tanks pwincess)"],
+        ["silentAim.deadAheadTracer", "tg", "Dead ahead tracer"],
         ["silentAim.maxRange", "sl", "Max range (0 = off)", 0, 5000, ""],
         ["silentAim.hitchance", "sl", "Hitchance", 0, 100, "%"]
       ], true],
