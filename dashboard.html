@@ -328,8 +328,6 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
       closestPoint: false, closestPointScale: 1, bodypart: "uppertorso"
     },
     animation: { enabled: true, idle: "zombie", run: "zombie", walk: "default", jump: "ninja", fall: "oldschool" },
-    hitboxExpander: { enabled: false, sizeX: 35, sizeY: 55, sizeZ: 55, fov: 80, reparentBlood: true, armorFixEnabled: true, bloodSizeDown: true },
-    infRange: { enabled: false, range: 100000 },
     walkSpeed: { enabled: true, speed: 120 }
   };
 
@@ -387,17 +385,10 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     an2.enabled = !!an2.enabled;
     an2.idle = an(an2.idle, "zombie"); an2.run = an(an2.run, "zombie"); an2.walk = an(an2.walk, "default"); an2.jump = an(an2.jump, "ninja"); an2.fall = an(an2.fall, "oldschool");
 
-    var hb = c.hitboxExpander = Object.assign({}, DEFAULTS.hitboxExpander, c.hitboxExpander || {});
-    hb.enabled = !!hb.enabled; hb.sizeX = cl(hb.sizeX, 0.05, 64, 35); hb.sizeY = cl(hb.sizeY, 0.05, 64, 55); hb.sizeZ = cl(hb.sizeZ, 0.05, 64, 55); hb.fov = cl(hb.fov, 1, 1000, 80);
-    hb.reparentBlood = !!hb.reparentBlood; hb.armorFixEnabled = !!hb.armorFixEnabled; hb.bloodSizeDown = !!hb.bloodSizeDown;
-
-    var ir = c.infRange = Object.assign({}, DEFAULTS.infRange, c.infRange || {});
-    ir.enabled = !!ir.enabled; ir.range = cl(ir.range, 100, 10000000, 100000);
-
     var ws = c.walkSpeed = Object.assign({}, DEFAULTS.walkSpeed, c.walkSpeed || {});
     ws.enabled = !!ws.enabled; ws.speed = cl(ws.speed, 1, 1000, 120);
 
-    return { triggerbot: tb, aimAssist: aa, silentAim: sa, animation: an2, hitboxExpander: hb, infRange: ir, walkSpeed: ws };
+    return { triggerbot: tb, aimAssist: aa, silentAim: sa, animation: an2, walkSpeed: ws };
   }
 
   var CONFIG = clone(DEFAULTS), saveT = null;
@@ -491,26 +482,6 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
         ["animation.fall", "sel", "Fall", ANIM_SETS]
       ], true]
     ],
-    hitboxExpander: [
-      ["General", [
-        ["hitboxExpander.enabled", "tg", "Enabled"],
-        ["hitboxExpander.sizeX", "sl", "Size X", 0.05, 64, ""],
-        ["hitboxExpander.sizeY", "sl", "Size Y", 0.05, 64, ""],
-        ["hitboxExpander.sizeZ", "sl", "Size Z", 0.05, 64, ""],
-        ["hitboxExpander.fov", "sl", "FOV", 1, 1000, "px"]
-      ]],
-      ["Extras", [
-        ["hitboxExpander.reparentBlood", "tg", "Reparent blood"],
-        ["hitboxExpander.armorFixEnabled", "tg", "Armor fix"],
-        ["hitboxExpander.bloodSizeDown", "tg", "Blood size down"]
-      ]]
-    ],
-    infRange: [
-      ["Infinite range", [
-        ["infRange.enabled", "tg", "Enabled"],
-        ["infRange.range", "sl", "Range", 100, 10000000, ""]
-      ], true]
-    ],
     walkSpeed: [
       ["Walk speed", [
         ["walkSpeed.enabled", "tg", "Enabled"],
@@ -523,8 +494,6 @@ button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
     ["aimAssist", "Aim assist"],
     ["silentAim", "Silent aim"],
     ["animation", "Animations"],
-    ["hitboxExpander", "Hitbox"],
-    ["infRange", "Inf range"],
     ["walkSpeed", "Walk speed"]
   ];
   var msub = "triggerbot";
