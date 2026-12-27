@@ -9,6 +9,8 @@ import psycopg2
 import os
 import json
 import secrets
+import hashlib
+import hmac
 import pathlib
 from datetime import datetime, timedelta
 
@@ -148,6 +150,11 @@ def init_db():
             created_at TEXT NOT NULL,
             last_ping TEXT,
             authenticated INTEGER DEFAULT 0)""")
+        cur.execute("""CREATE TABLE IF NOT EXISTS users (
+            username TEXT PRIMARY KEY,
+            password_hash TEXT NOT NULL,
+            license_key TEXT,
+            created_at TEXT NOT NULL)""")
         cur.execute("""CREATE TABLE IF NOT EXISTS community_configs (
             id SERIAL PRIMARY KEY,
             author TEXT NOT NULL,
@@ -178,8 +185,10 @@ init_db()
 # ---------------------------------------------------------------------------
 
 class LicenseLogin(BaseModel):
-    license_key: str
-    token: str
+    username: Optional[str] = None
+    password: Optional[str] = None
+    license_key: Optional[str] = None
+    token: Optional[str] = None
     fingerprint: Optional[str] = None
 
 class ClientRegister(BaseModel):
@@ -209,6 +218,11 @@ class _BotRedeemReq(BaseModel):
 class _BotResetReq(BaseModel):
     license_key: str
 
+class _BotCreateUserReq(BaseModel):
+    username: str
+    password: str
+    license_key: Optional[str] = None
+
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -216,6 +230,22 @@ class _BotResetReq(BaseModel):
 
 def _now() -> str:
     return datetime.now().isoformat()
+
+def _hash_password(password: str) -> str:
+    salt = secrets.token_hex(16)
+    iterations = 200000
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt), iterations)
+    return f"pbkdf2_sha256${iterations}${salt}${digest.hex()}"
+
+def _verify_password(password: str, stored: str) -> bool:
+    try:
+        algo, iterations, salt, digest = (stored or "").split("$")
+        if algo != "pbkdf2_sha256":
+            return False
+        computed = hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt), int(iterations))
+        return hmac.compare_digest(computed.hex(), digest)
+    except Exception:
+        return False
 
 def _expired(exp_iso: Optional[str]) -> bool:
     if not exp_iso or exp_iso == "never":
@@ -261,15 +291,103 @@ def _check_bot_auth(request: Request):
 
 
 # ---------------------------------------------------------------------------
-# Auth — license + token, HWID auto from browser fingerprint
+# Auth — username + password, or license + token (HWID auto from browser
+# fingerprint for both)
 # ---------------------------------------------------------------------------
+
+def _finish_login(db, cur, request, lic_key, fp, exp, hwid_resets, extra=None):
+    session_id = secrets.token_hex(16)
+    exp_iso = (datetime.now() + timedelta(days=30)).isoformat()
+    cur.execute(
+        """INSERT INTO login_sessions (session_id, license_key, created_at, expires_at, ip_address)
+           VALUES (%s, %s, %s, %s, %s)""",
+        (session_id, lic_key, _now(), exp_iso, request.client.host if request.client else None),
+    )
+    db.commit()
+    db.close()
+    payload = {
+        "valid": True,
+        "license_key": lic_key,
+        "expires_at": exp,
+        "hwid_resets": hwid_resets or 0,
+    }
+    if extra:
+        payload.update(extra)
+    resp = JSONResponse(payload)
+    resp.set_cookie("session_id", session_id, httponly=True, max_age=2592000, samesite="lax")
+    resp.set_cookie("license_key", lic_key, httponly=True, max_age=2592000, samesite="lax")
+    resp.set_cookie("vile_fp", fp, httponly=True, max_age=60 * 60 * 24 * 365, samesite="lax")
+    return resp
+
 
 @app.post("/api/login")
 async def login(request: Request, data: LicenseLogin):
+    username = (data.username or "").strip().lower()
+    password = data.password or ""
+
+    if username or password:
+        if not username or not password:
+            raise HTTPException(status_code=400, detail="Username and password required")
+
+        fp = request.cookies.get("vile_fp") or (data.fingerprint or "").strip()
+        if not fp:
+            fp = secrets.token_hex(16)
+
+        db = get_db()
+        cur = db.cursor()
+        try:
+            cur.execute("SELECT password_hash, license_key FROM users WHERE username=%s", (username,))
+            urow = cur.fetchone()
+            if not urow or not _verify_password(password, urow[0]):
+                db.close()
+                raise HTTPException(status_code=401, detail="Invalid username or password")
+            lic_key = urow[1]
+            if not lic_key:
+                db.close()
+                raise HTTPException(status_code=403, detail="No license linked to this account")
+
+            cur.execute(
+                "SELECT hwid, hwid_resets, active, expires_at FROM licenses WHERE license_key=%s",
+                (lic_key,),
+            )
+            lrow = cur.fetchone()
+            if not lrow:
+                db.close()
+                raise HTTPException(status_code=401, detail="License no longer exists")
+            bound_hwid, hwid_resets, active, exp = lrow
+            if not active:
+                db.close()
+                raise HTTPException(status_code=403, detail="License inactive")
+            if _expired(exp):
+                db.close()
+                raise HTTPException(status_code=403, detail="License expired")
+
+            if not bound_hwid:
+                cur.execute("UPDATE licenses SET hwid=%s, last_login=%s WHERE license_key=%s",
+                            (fp, _now(), lic_key))
+            elif bound_hwid != fp:
+                db.close()
+                raise HTTPException(
+                    status_code=403,
+                    detail="This license is locked to another browser. Ask admin to reset HWID."
+                )
+            else:
+                cur.execute("UPDATE licenses SET last_login=%s WHERE license_key=%s",
+                            (_now(), lic_key))
+
+            return _finish_login(db, cur, request, lic_key, fp, exp, hwid_resets,
+                                 {"username": username})
+        except HTTPException:
+            raise
+        except Exception as e:
+            try: db.close()
+            except: pass
+            raise HTTPException(status_code=500, detail=f"login failed: {e}")
+
     key = (data.license_key or "").strip()
     tok = (data.token or "").strip()
     if not key or not tok:
-        raise HTTPException(status_code=400, detail="License key and token required")
+        raise HTTPException(status_code=400, detail="Username and password required")
 
     fp = request.cookies.get("vile_fp") or (data.fingerprint or "").strip()
     if not fp:
@@ -318,26 +436,10 @@ async def login(request: Request, data: LicenseLogin):
             cur.execute("UPDATE licenses SET last_login=%s WHERE license_key=%s",
                         (_now(), lic_key))
 
-        session_id = secrets.token_hex(16)
-        exp_iso = (datetime.now() + timedelta(days=30)).isoformat()
-        cur.execute(
-            """INSERT INTO login_sessions (session_id, license_key, created_at, expires_at, ip_address)
-               VALUES (%s, %s, %s, %s, %s)""",
-            (session_id, lic_key, _now(), exp_iso, request.client.host if request.client else None),
-        )
-        db.commit()
-        db.close()
-
-        resp = JSONResponse({
-            "valid": True,
-            "license_key": lic_key,
-            "expires_at": exp,
-            "hwid_resets": hwid_resets or 0,
-        })
-        resp.set_cookie("session_id", session_id, httponly=True, max_age=2592000, samesite="lax")
-        resp.set_cookie("license_key", lic_key, httponly=True, max_age=2592000, samesite="lax")
-        resp.set_cookie("vile_fp", fp, httponly=True, max_age=60 * 60 * 24 * 365, samesite="lax")
-        return resp
+        cur.execute("SELECT username FROM users WHERE license_key=%s LIMIT 1", (lic_key,))
+        urow = cur.fetchone()
+        extra = {"username": urow[0]} if urow else None
+        return _finish_login(db, cur, request, lic_key, fp, exp, hwid_resets, extra)
     except HTTPException:
         raise
     except Exception as e:
@@ -363,12 +465,15 @@ async def get_current_user(request: Request):
             (lic_key,),
         )
         row = cur.fetchone()
+        cur.execute("SELECT username FROM users WHERE license_key=%s LIMIT 1", (lic_key,))
+        urow = cur.fetchone()
         db.close()
         if not row:
             return {"authenticated": False}
         lic_key, hwid, resets, active, exp, created = row
         return {
             "authenticated": True,
+            "username": urow[0] if urow else None,
             "license_key": lic_key,
             "hwid": hwid,
             "hwid_resets": resets or 0,
@@ -956,6 +1061,44 @@ async def bot_create_key(request: Request, data: _BotCreateKeyReq):
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@app.post("/api/bot/create-user")
+async def bot_create_user(request: Request, data: _BotCreateUserReq):
+    _check_bot_auth(request)
+    username = (data.username or "").strip().lower()
+    password = data.password or ""
+    if len(username) < 3:
+        raise HTTPException(status_code=400, detail="Username must be at least 3 characters")
+    if len(password) < 6:
+        raise HTTPException(status_code=400, detail="Password must be at least 6 characters")
+    lic_key = (data.license_key or "").strip() or None
+
+    db = get_db()
+    cur = db.cursor()
+    try:
+        if lic_key:
+            cur.execute("SELECT license_key FROM licenses WHERE license_key=%s", (lic_key,))
+            if not cur.fetchone():
+                db.close()
+                raise HTTPException(status_code=404, detail="License not found")
+        cur.execute(
+            """INSERT INTO users (username, password_hash, license_key, created_at)
+               VALUES (%s, %s, %s, %s)
+               ON CONFLICT (username) DO UPDATE
+                 SET password_hash = EXCLUDED.password_hash,
+                     license_key = EXCLUDED.license_key""",
+            (username, _hash_password(password), lic_key, _now()),
+        )
+        db.commit()
+        db.close()
+        return {"ok": True, "username": username, "license_key": lic_key}
+    except HTTPException:
+        raise
+    except Exception as e:
+        try: db.close()
+        except: pass
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 @app.post("/api/bot/redeem-token")
 async def bot_redeem_token(request: Request, data: _BotRedeemReq):
     _check_bot_auth(request)
@@ -1014,6 +1157,7 @@ async def bot_delete_account(request: Request, data: _BotDiscReq):
         cur.execute("DELETE FROM login_sessions WHERE license_key=%s", (lic_key,))
         cur.execute("DELETE FROM clients WHERE license_key=%s", (lic_key,))
         cur.execute("DELETE FROM community_likes WHERE author_license=%s", (lic_key,))
+        cur.execute("DELETE FROM users WHERE license_key=%s", (lic_key,))
         db.commit()
         db.close()
         return {"ok": True, "license_key": lic_key}
