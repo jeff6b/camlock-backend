@@ -359,7 +359,7 @@ async def login(request: Request, data: LicenseLogin):
                 raise HTTPException(status_code=403, detail="No license linked to this account")
 
             cur.execute(
-                "SELECT hwid, hwid_resets, active, expires_at FROM licenses WHERE license_key=%s",
+                "SELECT hwid_resets, active, expires_at FROM licenses WHERE license_key=%s",
                 (lic_key,),
             )
             lrow = cur.fetchone()
@@ -1230,9 +1230,7 @@ async def bot_lookup(request: Request, discord_id: str):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-# ---------------------------------------------------------------------------
-# HTML routes
-# ---------------------------------------------------------------------------
+
 
 _NOT_FOUND_HTML = (
     "<!DOCTYPE html><html><body style='background:#0a0a0c;margin:0;"
