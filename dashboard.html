@@ -749,6 +749,29 @@
     .input::-webkit-outer-spin-button,
     .input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
+    .input.text-input {
+      width: calc(92px * var(--gb-scale));
+      padding: 0 calc(6px * var(--gb-scale));
+      text-align: left;
+    }
+
+    .input.color-input {
+      width: calc(34px * var(--gb-scale));
+      padding: 2px;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .input.color-input::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    .input.color-input::-webkit-color-swatch {
+      border: none;
+      border-radius: calc(3px * var(--gb-scale));
+    }
+
 
     .rect-slider {
       position: relative;
@@ -1251,8 +1274,10 @@
                           <div class="dropdown-option" data-value="head">Head</div>
                           <div class="dropdown-option selected" data-value="uppertorso">Upper Torso</div>
                           <div class="dropdown-option" data-value="lowertorso">Lower Torso</div>
-                          <div class="dropdown-option" data-value="arms">Arms</div>
-                          <div class="dropdown-option" data-value="legs">Legs</div>
+                          <div class="dropdown-option" data-value="leftarm">Left Arm</div>
+                          <div class="dropdown-option" data-value="rightarm">Right Arm</div>
+                          <div class="dropdown-option" data-value="leftleg">Left Leg</div>
+                          <div class="dropdown-option" data-value="rightleg">Right Leg</div>
                         </div>
                       </div>
                     </div>
@@ -1354,8 +1379,10 @@
                           <div class="dropdown-option" data-value="head">Head</div>
                           <div class="dropdown-option selected" data-value="uppertorso">Upper Torso</div>
                           <div class="dropdown-option" data-value="lowertorso">Lower Torso</div>
-                          <div class="dropdown-option" data-value="arms">Arms</div>
-                          <div class="dropdown-option" data-value="legs">Legs</div>
+                          <div class="dropdown-option" data-value="leftarm">Left Arm</div>
+                          <div class="dropdown-option" data-value="rightarm">Right Arm</div>
+                          <div class="dropdown-option" data-value="leftleg">Left Leg</div>
+                          <div class="dropdown-option" data-value="rightleg">Right Leg</div>
                         </div>
                       </div>
                     </div>
@@ -1444,8 +1471,7 @@
                         </button>
                         <div class="dropdown-menu">
                           <div class="dropdown-option selected" data-value="humanoid">Humanoid</div>
-                          <div class="dropdown-option" data-value="npc">NPC</div>
-                          <div class="dropdown-option" data-value="all">All</div>
+                          <div class="dropdown-option" data-value="radius">Radius</div>
                         </div>
                       </div>
                     </div>
@@ -1848,6 +1874,87 @@
           </div>
         </div>
 
+        <div class="config-page" data-page="indicator">
+          <div class="groupboxes-grid">
+            <div class="groupbox-col">
+              <div class="groupbox-block">
+                <div class="groupbox-title">Indicator</div>
+                <div class="groupbox">
+                  <div class="groupbox-row">
+                    <span class="row-label">Enabled</span>
+                    <div class="row-controls">
+                      <div class="switch on" data-field="enabled" role="switch" aria-checked="true" tabindex="0"></div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Text</span>
+                    <div class="row-controls">
+                      <input class="input text-input" type="text" maxlength="32" value="vile" data-field="text">
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Text Color</span>
+                    <div class="row-controls">
+                      <input class="input color-input" type="color" value="#ffffff" data-field="textColor">
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Font</span>
+                    <div class="row-controls">
+                      <div class="dropdown" data-field="font" data-value="Bahnschrift">
+                        <button class="dropdown-toggle" type="button">
+                          <span class="dropdown-value">Bahnschrift</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                          <div class="dropdown-option selected" data-value="Bahnschrift">Bahnschrift</div>
+                          <div class="dropdown-option" data-value="Segoe UI">Segoe UI</div>
+                          <div class="dropdown-option" data-value="Arial">Arial</div>
+                          <div class="dropdown-option" data-value="Impact">Impact</div>
+                          <div class="dropdown-option" data-value="Consolas">Consolas</div>
+                          <div class="dropdown-option" data-value="Verdana">Verdana</div>
+                          <div class="dropdown-option" data-value="Tahoma">Tahoma</div>
+                          <div class="dropdown-option" data-value="Trebuchet MS">Trebuchet MS</div>
+                          <div class="dropdown-option" data-value="Georgia">Georgia</div>
+                          <div class="dropdown-option" data-value="Courier New">Courier New</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Font Size</span>
+                    <div class="row-controls">
+                      <div class="rect-slider" data-field="fontSize" data-min="8" data-max="28" data-value="14">
+                        <div class="rect-slider-fill" style="width: 30%"></div>
+                        <span class="rect-slider-val">14</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Placement</span>
+                    <div class="row-controls">
+                      <div class="dropdown" data-field="placement" data-value="top-left">
+                        <button class="dropdown-toggle" type="button">
+                          <span class="dropdown-value">Top Left</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                          <div class="dropdown-option selected" data-value="top-left">Top Left</div>
+                          <div class="dropdown-option" data-value="top-center">Top Center</div>
+                          <div class="dropdown-option" data-value="top-right">Top Right</div>
+                          <div class="dropdown-option" data-value="bottom-left">Bottom Left</div>
+                          <div class="dropdown-option" data-value="bottom-center">Bottom Center</div>
+                          <div class="dropdown-option" data-value="bottom-right">Bottom Right</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
   </div>
@@ -1884,7 +1991,7 @@
     legitToggle.addEventListener('click', () => toggleSubmenu(legitSubmenu));
     playersToggle.addEventListener('click', () => toggleSubmenu(playersSubmenu));
 
-    const pagesWithConfig = new Set(['silent', 'aimassist', 'triggerbot', 'magnetic', 'animations', 'esp']);
+    const pagesWithConfig = new Set(['silent', 'aimassist', 'triggerbot', 'magnetic', 'animations', 'esp', 'indicator']);
     const rightContent = document.getElementById('rightContent');
     const pages = document.querySelectorAll('.config-page');
 
@@ -1908,20 +2015,170 @@
       el.addEventListener('click', () => {
         selectables.forEach(s => s.classList.remove('selected'));
         el.classList.add('selected');
-        if (el.dataset.select === 'indicator') {
-          if (window.chrome && window.chrome.webview) {
-            window.chrome.webview.postMessage('indicator');
-          }
-          return;
-        }
         showPage(el.dataset.select);
       });
+    });
+
+    const pageBranches = {
+      silent: ['silentAim'],
+      aimassist: ['aimAssist'],
+      triggerbot: ['triggerbot'],
+      magnetic: ['aimAssist', 'magnetic'],
+      animations: ['animation'],
+      esp: ['visuals'],
+      indicator: ['indicator']
+    };
+    let serverConfig = {};
+    let saveTimer = null;
+
+    function branchOf(config, path) {
+      let cur = config;
+      for (const key of path) {
+        if (!cur || typeof cur !== 'object') return null;
+        cur = cur[key];
+      }
+      return cur && typeof cur === 'object' ? cur : null;
+    }
+
+    function setBranch(config, path, values) {
+      let cur = config;
+      for (let i = 0; i < path.length - 1; i++) {
+        if (!cur[path[i]] || typeof cur[path[i]] !== 'object') cur[path[i]] = {};
+        cur = cur[path[i]];
+      }
+      const leaf = path[path.length - 1];
+      if (!cur[leaf] || typeof cur[leaf] !== 'object') cur[leaf] = {};
+      Object.assign(cur[leaf], values);
+    }
+
+    function keyLabel(key) {
+      const k = String(key || '').toLowerCase();
+      const map = {
+        rbutton: 'RButton', lbutton: 'LButton', mbutton: 'MButton',
+        xbutton1: 'XButton1', xbutton2: 'XButton2', space: 'Space',
+        shift: 'Shift', ctrl: 'Ctrl', alt: 'Alt', tab: 'Tab', enter: 'Enter',
+        esc: 'Esc', backspace: 'Backspace', insert: 'Insert', delete: 'Delete',
+        home: 'Home', end: 'End', pgup: 'PgUp', pgdn: 'PgDn', capslock: 'CapsLock'
+      };
+      if (map[k]) return map[k];
+      return k ? k.toUpperCase() : '';
+    }
+
+    function collectPage(page) {
+      const out = {};
+      page.querySelectorAll('.switch[data-field]').forEach(el => {
+        out[el.dataset.field] = el.classList.contains('on');
+      });
+      page.querySelectorAll('.dropdown[data-field]').forEach(el => {
+        out[el.dataset.field] = el.dataset.value;
+      });
+      page.querySelectorAll('.rect-slider[data-field]').forEach(el => {
+        out[el.dataset.field] = parseFloat(el.dataset.value);
+      });
+      page.querySelectorAll('input.input[data-field]').forEach(el => {
+        if (el.type === 'number') {
+          const n = parseFloat(el.value);
+          if (!isNaN(n)) out[el.dataset.field] = n;
+        } else if (el.type === 'color') {
+          out[el.dataset.field] = el.value.toUpperCase();
+        } else {
+          out[el.dataset.field] = el.value;
+        }
+      });
+      const kb = page.querySelector('.keybind-btn[data-keybind-btn="keybind"]');
+      if (kb && kb.dataset.keybind) out.keybind = kb.dataset.keybind;
+      return out;
+    }
+
+    function applyPageConfig(page, values) {
+      if (!values) return;
+      page.querySelectorAll('.switch[data-field]').forEach(el => {
+        const f = el.dataset.field;
+        if (f in values) {
+          el.classList.toggle('on', !!values[f]);
+          el.setAttribute('aria-checked', !!values[f]);
+        }
+      });
+      page.querySelectorAll('.dropdown[data-field]').forEach(el => {
+        const f = el.dataset.field;
+        if (!(f in values)) return;
+        const val = String(values[f]);
+        const opt = el.querySelector('.dropdown-option[data-value="' + val.replace(/"/g, '') + '"]');
+        if (!opt) return;
+        el.dataset.value = val;
+        el.querySelectorAll('.dropdown-option').forEach(o => o.classList.toggle('selected', o === opt));
+        const valueEl = el.querySelector('.dropdown-value');
+        if (valueEl) valueEl.textContent = opt.textContent;
+      });
+      page.querySelectorAll('.rect-slider[data-field]').forEach(el => {
+        const f = el.dataset.field;
+        if (f in values && typeof values[f] === 'number') el.setValue(values[f]);
+      });
+      page.querySelectorAll('input.input[data-field]').forEach(el => {
+        const f = el.dataset.field;
+        if (!(f in values)) return;
+        if (el.type === 'color') {
+          const c = String(values[f]);
+          if (/^#[0-9a-fA-F]{6}$/.test(c)) el.value = c.toLowerCase();
+        } else {
+          el.value = values[f];
+        }
+      });
+      const kb = page.querySelector('.keybind-btn[data-keybind-btn="keybind"]');
+      if (kb && typeof values.keybind === 'string' && values.keybind) {
+        kb.dataset.keybind = values.keybind;
+        kb.textContent = keyLabel(values.keybind);
+      }
+    }
+
+    function applyConfig(config) {
+      document.querySelectorAll('.config-page').forEach(page => {
+        const path = pageBranches[page.dataset.page];
+        if (!path) return;
+        applyPageConfig(page, branchOf(config, path));
+      });
+    }
+
+    function pushConfig() {
+      const config = JSON.parse(JSON.stringify(serverConfig || {}));
+      document.querySelectorAll('.config-page').forEach(page => {
+        const path = pageBranches[page.dataset.page];
+        if (!path) return;
+        setBranch(config, path, collectPage(page));
+      });
+      fetch('/api/config', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(config)
+      }).then(r => { if (r.ok) serverConfig = config; }).catch(() => {});
+    }
+
+    function scheduleSave() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(pushConfig, 250);
+    }
+
+    async function loadConfig() {
+      try {
+        const res = await fetch('/api/config', { credentials: 'include' });
+        const data = await res.json();
+        if (data && typeof data === 'object' && !Array.isArray(data)) {
+          serverConfig = data;
+          applyConfig(data);
+        }
+      } catch (e) {}
+    }
+
+    document.querySelectorAll('input.input').forEach(el => {
+      el.addEventListener('input', scheduleSave);
     });
 
     document.querySelectorAll('.switch').forEach(sw => {
       const flip = () => {
         sw.classList.toggle('on');
         sw.setAttribute('aria-checked', sw.classList.contains('on'));
+        if (sw.closest('.config-page')) scheduleSave();
       };
       sw.addEventListener('click', flip);
       sw.addEventListener('keydown', (e) => {
@@ -1952,6 +2209,7 @@
           valueEl.textContent = opt.textContent;
           dd.dataset.value = opt.dataset.value;
           dd.classList.remove('open');
+          if (dd.closest('.config-page')) scheduleSave();
         });
       });
     });
@@ -1974,6 +2232,11 @@
         rs.dataset.value = value;
       }
 
+      rs.setValue = function (v) {
+        value = Math.max(min, Math.min(max, v));
+        render();
+      };
+
       function updateFromEvent(e) {
         const rect = rs.getBoundingClientRect();
         let pct = (e.clientX - rect.left) / rect.width;
@@ -1991,6 +2254,7 @@
         function onUp() {
           document.removeEventListener('mousemove', onMove);
           document.removeEventListener('mouseup', onUp);
+          if (rs.closest('.config-page')) scheduleSave();
         }
         document.addEventListener('mousemove', onMove);
         document.addEventListener('mouseup', onUp);
@@ -2016,6 +2280,7 @@
       activeKeybindBtn.dataset.keybind = e.key.toLowerCase();
       activeKeybindBtn.textContent = e.key === ' ' ? 'Space' : e.key.toUpperCase();
       stopListening();
+      if (activeKeybindBtn.closest('.config-page')) scheduleSave();
     }
 
     function onKeybindMouse(e) {
@@ -2026,7 +2291,9 @@
       if (e.button === 0) { activeKeybindBtn.dataset.keybind = 'lbutton'; activeKeybindBtn.textContent = 'LButton'; }
       else if (e.button === 1) { activeKeybindBtn.dataset.keybind = 'mbutton'; activeKeybindBtn.textContent = 'MButton'; }
       else if (e.button === 2) { activeKeybindBtn.dataset.keybind = 'rbutton'; activeKeybindBtn.textContent = 'RButton'; }
+      const changed = activeKeybindBtn;
       stopListening();
+      if (changed.closest('.config-page')) scheduleSave();
     }
 
     document.querySelectorAll('.keybind-btn').forEach(btn => {
@@ -2131,7 +2398,10 @@
 
     function setAuthed(on) {
       document.body.classList.toggle('authed', on);
-      if (on) document.documentElement.classList.remove('dragging');
+      if (on) {
+        document.documentElement.classList.remove('dragging');
+        loadConfig();
+      }
       if (window.chrome && window.chrome.webview) {
         window.chrome.webview.postMessage(on ? 'authed' : 'login');
       }
