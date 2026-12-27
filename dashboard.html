@@ -1,669 +1,2140 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>vilee</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root {
-  box-sizing: border-box;
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  --bg: #09080b; --card: #070608; --field: #030203; --border: #26232b; --text: #d4d3d8; --muted: #8c8892;
-  --red: #e5202f; --err: #ff6b78;
-  --display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
-  --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  color-scheme: dark;
-}
-html { scroll-padding-top: env(safe-area-inset-top, 0px); height: 100%; }
-*, *::before, *::after { box-sizing: inherit; margin: 0; padding: 0; }
-body {
-  height: 100%; background: var(--bg); color: var(--text); font-family: var(--body);
-  display: flex; flex-direction: column; overflow-x: hidden; overflow-y: auto; -webkit-font-smoothing: antialiased;
-}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>vile</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
-header { position: relative; z-index: 1; padding: 26px 28px 0; font: 800 28px/1 var(--display); letter-spacing: -.04em; }
-header span { color: #d4d3d8; }
-main { flex: 1; display: grid; place-items: center; padding: 24px 22px; position: relative; z-index: 1; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
 
-.stack { width: 100%; max-width: 380px; background: rgba(12,11,15,.72); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.035); padding: 34px 28px 30px; box-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 24px 70px rgba(0,0,0,.5); animation: enter .8s cubic-bezier(.2,.7,.2,1) both; }
-.stack.shake { animation: shake .42s cubic-bezier(.36,.07,.19,.97); }
-@keyframes enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-@keyframes shake { 20%,60% { transform: translateX(-7px); } 40%,80% { transform: translateX(7px); } }
+    body {
+      position: relative;
+      font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+      background: transparent;
+    }
 
-h1 { font: 800 clamp(26px, 6vw, 32px)/1 var(--display); letter-spacing: -.04em; color: #d4d3d8; text-align: center; margin-bottom: 22px; }
 
-.alert { display: none; font-size: 13.5px; font-weight: 500; color: var(--err); border-left: 3px solid var(--red); background: rgba(229,32,47,.1); padding: 11px 14px; margin: 22px 0 4px; line-height: 1.4; }
-.alert.on { display: block; }
+    .ui-shell {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      overflow: visible;
+      z-index: 1;
+    }
 
-.field { margin-top: 18px; }
-.row { display: flex; margin-bottom: 8px; }
-label { font-size: 13px; font-weight: 600; letter-spacing: .01em; }
-input {
-  width: 100%; height: 50px; padding: 0 16px; background: rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.1);
-  color: var(--text); font: 500 15px var(--body); transition: border-color .2s;
-}
-input::placeholder { color: #55515b; }
-input:-webkit-autofill { -webkit-box-shadow: 0 0 0 100px var(--field) inset; -webkit-text-fill-color: var(--text); caret-color: var(--text); }
-input:hover { border-color: rgba(255,255,255,.2); }
-input:focus { outline: none; border-color: rgba(255,255,255,.55); }
-input[aria-invalid="true"] { border-color: var(--err); }
-.msg { font-size: 13px; color: var(--err); margin-top: 7px; }
-.msg:empty { display: none; }
 
-.primary {
-  width: 100%; height: 50px; margin-top: 24px; border: 0; background: #d4d3d8; color: #09080b;
-  font: 700 16px var(--body); cursor: pointer; transition: background .2s;
-  display: flex; align-items: center; justify-content: center; gap: 10px;
-}
-.primary:hover:not(:disabled) { background: #c4c3c9; }
-.primary:disabled { opacity: .85; cursor: progress; }
-.spin { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: rot .7s linear infinite; }
-@keyframes rot { to { transform: rotate(360deg); } }
+    .glass-left {
+      position: relative;
+      width: 20%;
+      min-width: 200px;
+      max-width: 240px;
+      height: 100%;
+      background: rgba(4, 8, 12, 0.30);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+      z-index: 2;
+      overflow: visible;
+    }
 
-.dash { position: fixed; inset: 0; z-index: 7; background: var(--bg); overflow: auto; display: none; }
-.dash.on { display: block; animation: pgin .35s ease both; }
-.dwrap { max-width: 980px; margin: 0 auto; padding: calc(22px + env(safe-area-inset-top, 0px)) 22px calc(30px + env(safe-area-inset-bottom, 0px)); }
-.dtabs { display: flex; align-items: center; gap: 24px; border-bottom: 1px solid rgba(255,255,255,.07); margin-bottom: 18px; }
-.dtabs button { background: none; border: 0; color: var(--muted); font: 600 14px var(--body); padding: 10px 0 12px; cursor: pointer; position: relative; transition: color .2s; }
-.dtabs button:hover, .dtabs button.on { color: var(--text); }
-.dtabs button.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--text); }
-.dtabs .lic { margin-left: auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.dpage { display: none; }
-.dpage.on { display: block; animation: pgin .45s ease both; }
-@keyframes pgin { from { opacity: 0; transform: translateY(6px); } }
-.mseg { display: flex; gap: 2px; padding: 2px; border: 1px solid rgba(255,255,255,.1); width: max-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; margin-bottom: 14px; }
-.mseg button { background: none; border: 0; color: #5d5964; font: 500 12.5px var(--body); padding: 6px 14px; cursor: pointer; white-space: nowrap; transition: background .2s, color .2s; }
-.mseg button:hover { color: var(--text); }
-.mseg button.on { background: rgba(255,255,255,.08); color: var(--text); }
-#mbody { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
-#mbody .gb { background: rgba(12,11,15,.8); border: 1px solid rgba(255,255,255,.06); padding: 0 14px 4px; min-width: 0; }
-#mbody .gb.full { grid-column: 1 / -1; }
-#mbody .gb > label { display: block; padding: 14px 0 4px; border-bottom: 0; font-size: 12px; font-weight: 600; color: var(--muted); }
-#mbody .it { min-height: 46px; gap: 8px; font-size: 13px; }
-.it { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; font-size: 14px; }
-.it + .it { border-top: 1px solid rgba(255,255,255,.05); }
-.it.t { cursor: pointer; }
-.it > span { min-width: 0; line-height: 1.25; }
-.tg { width: 36px; height: 20px; background: #0a090c; border: 1px solid rgba(255,255,255,.14); position: relative; flex: none; transition: .25s; }
-.tg::after { content: ""; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; background: #5d5964; transition: .25s cubic-bezier(.4,0,.2,1); }
-.tg.on { background: #d4d3d8; border-color: #d4d3d8; }
-.tg.on::after { left: 19px; background: #0a090c; }
-.num-in { width: 100px; height: 34px; padding: 0 8px; background: #0a090c; border: 1px solid rgba(255,255,255,.12); color: var(--text); font: 500 13px var(--body); text-align: center; outline: 0; }
-.num-in:focus { border-color: rgba(255,255,255,.4); }
-#mbody input.num-in { width: 72px !important; height: 32px; padding: 0 4px; font-size: 13px; }
-#mbody .kmw { display: flex; align-items: center; gap: 8px; flex: none; }
-#mbody .kmw input.num-in { width: 58px !important; }
-.num-in.arm { border-color: #d4d3d8; color: #d4d3d8; }
-.num-in.arm::placeholder { color: #6e6b74; }
-.dd { position: relative; }
-.sel { height: 34px; min-width: 108px; padding: 0 10px; background: #0a090c; border: 1px solid rgba(255,255,255,.12); color: var(--text); font: 500 13px var(--body); display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; }
-.sel i { width: 5px; height: 5px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg) translate(-1px,-1px); transition: transform .15s; }
-.dd.open .sel i { transform: rotate(225deg) translate(-1px,-1px); }
-.dm { display: none; position: absolute; right: 0; top: calc(100% + 4px); min-width: 100%; max-height: 220px; overflow-y: auto; background: #0b0a0d; border: 1px solid rgba(255,255,255,.12); padding: 3px; z-index: 8; box-shadow: 0 12px 30px rgba(0,0,0,.6); }
-.dd.open .dm { display: block; }
-.do { padding: 8px 10px; cursor: pointer; white-space: nowrap; font-size: 13px; color: var(--muted); }
-.do:hover { background: rgba(255,255,255,.06); }
-.do.on { color: var(--text); }
-#mbody .sel { min-width: 76px; height: 32px; padding: 0 8px; }
-#mbody .kmw .sel { min-width: 66px; }
-.cfgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
-.mk { min-height: 120px; display: grid; place-content: center; justify-items: center; gap: 6px; border: 1px dashed rgba(255,255,255,.14); color: var(--muted); cursor: pointer; background: none; font: 500 13px var(--body); transition: .2s; }
-.mk:hover { color: var(--text); border-color: rgba(255,255,255,.3); }
-.mk i { font-style: normal; font-size: 26px; line-height: 1; }
-.ov { position: fixed; inset: 0; background: rgba(0,0,0,.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 30; }
-.ov.open { display: flex; }
-.sheet { width: calc(100% - 40px); max-width: 320px; max-height: 86vh; overflow: auto; background: #0b0a0d; border: 1px solid rgba(255,255,255,.1); padding: 18px; animation: pgin .25s ease both; }
-.mh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-.mh b { font-size: 15px; }
-.x { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 15px; }
-.sheet p { color: var(--muted); font-size: 13px; line-height: 1.45; margin-bottom: 10px; }
-.fi { width: 100%; height: 42px; margin-bottom: 10px; padding: 0 12px; background: #050406; border: 1px solid rgba(255,255,255,.12); color: var(--text); font: 500 14px var(--body); }
-.btns { display: flex; gap: 8px; margin-top: 16px; }
-.btns button { flex: 1; height: 40px; border: 1px solid rgba(255,255,255,.12); background: none; color: var(--text); font: 600 13px var(--body); cursor: pointer; }
-.btns .p { background: #d4d3d8; color: #09080b; border-color: #d4d3d8; }
-.btns .p.d { background: #8f1d27; border-color: #8f1d27; color: #e6dfe0; }
-.dt { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 10px); background: #0b0a0d; border: 1px solid rgba(255,255,255,.12); padding: 9px 14px; font-size: 13px; opacity: 0; pointer-events: none; transition: .25s; z-index: 40; }
-.dt.on { opacity: 1; transform: translate(-50%, 0); }
-.empty { font-size: 13px; color: #5d5964; grid-column: 1 / -1; padding: 6px 0; }
-.bgfx { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.bgfx .blob { position: absolute; border-radius: 50%; filter: blur(110px); }
-.bgfx .b1 { width: 50vmax; height: 44vmax; left: -16vmax; bottom: -22vmax; background: #3a3a4a; opacity: .2; animation: d1 16s ease-in-out infinite alternate; }
-.bgfx .b2 { width: 42vmax; height: 36vmax; right: -14vmax; top: -16vmax; background: #5a1018; opacity: .16; animation: d2 18s ease-in-out infinite alternate; }
-.bgfx .dots { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.1) 1px, transparent 1.4px); background-size: 26px 26px; -webkit-mask-image: radial-gradient(ellipse at center, #000 20%, transparent 85%); mask-image: radial-gradient(ellipse at center, #000 20%, transparent 85%); }
-@keyframes d1 { to { transform: translate(5vmax, -3vmax); } }
-@keyframes d2 { to { transform: translate(-4vmax, 4vmax); } }
-@media (prefers-reduced-motion: reduce) { .bgfx .blob { animation: none; } .dash.on, .dpage.on { animation: none; } }
-button:focus-visible { outline: 2px solid #d4d3d8; outline-offset: 2px; }
-@media (max-width: 520px) {
-  .dwrap { padding-left: 14px; padding-right: 14px; }
-  .dtabs { gap: 20px; overflow-x: auto; }
-  #mbody { gap: 8px; }
-  #mbody .gb { padding: 0 10px 4px; }
-  #mbody input.num-in { font-size: 16px; }
-  #mbody .it { font-size: 12.5px; }
-  .it { min-height: 56px; }
-  .num-in { height: 38px; font-size: 16px; }
-  .cfgs { grid-template-columns: 1fr; }
-  .sheet { padding: 16px; }
-  .fi { font-size: 16px; }
-  #mbody .kmw { gap: 10px; }
-  #mbody .kmw input.num-in { width: 64px !important; }
-  #mbody .kmw .sel { min-width: 72px; height: 34px; padding: 0 8px; }
-  #mbody .it { gap: 10px; }
-}
-</style>
+
+    .glass-right {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      background: rgba(4, 8, 10, 0.46);
+      backdrop-filter: blur(24px) saturate(140%);
+      -webkit-backdrop-filter: blur(24px) saturate(140%);
+      z-index: 2;
+      overflow: visible;
+    }
+
+    .hairline {
+      position: absolute;
+      top: 64px;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background: rgba(60, 66, 70, 0.16);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .hairline-footer {
+      position: absolute;
+      bottom: 64px;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background: rgba(60, 66, 70, 0.16);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+
+    .brand {
+      position: absolute;
+      left: 16px;
+      top: 32px;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1;
+      z-index: 4;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .brand .logo {
+      height: clamp(44px, 5vw, 78px);
+      width: auto;
+      display: block;
+      filter: drop-shadow(0 2px 12px rgba(0, 0, 0, 0.6));
+    }
+
+    .brand .meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .brand .name {
+      font-size: clamp(17px, 1.6vw, 21px);
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.82);
+      letter-spacing: 0.3px;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .brand .sub {
+      margin-top: 2px;
+      font-size: clamp(10px, 0.8vw, 12px);
+      font-weight: 400;
+      color: rgba(140, 146, 150, 0.50);
+      letter-spacing: 0.3px;
+    }
+
+
+    .menu {
+      position: absolute;
+      left: 16px;
+      top: 74px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      background: transparent;
+      z-index: 4;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .menu-header {
+      font-size: 11px;
+      font-weight: 400;
+      color: #777B83;
+      line-height: 1;
+      padding-top: 8px;
+      padding-bottom: 0;
+      letter-spacing: 0.3px;
+    }
+
+    .menu-header.secondary {
+      margin-top: 28px;
+    }
+
+    .menu-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 28px;
+      line-height: 1;
+      background: none;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: background 0.18s ease, border-radius 0.18s ease;
+    }
+
+    .menu-row.rage {
+      margin-top: 14px;
+      cursor: default;
+      pointer-events: none;
+    }
+    .menu-row.legit { margin-top: 12px; }
+
+    .menu-header.secondary + .menu-row { margin-top: 14px; }
+    .menu-header.secondary + .menu-row + .menu-row { margin-top: 12px; }
+
+    .menu-row.world-row {
+      margin-top: 20px;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .menu-row .icon,
+    .submenu-row .sub-icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      display: block;
+      object-fit: contain;
+      filter: brightness(0) saturate(100%) invert(74%) sepia(7%) saturate(280%) hue-rotate(182deg) brightness(92%) contrast(88%);
+      transition: filter 0.2s ease;
+    }
+
+    .menu-row .label {
+      font-size: 14px;
+      font-weight: 500;
+      color: #AEB2BA;
+      letter-spacing: 0.2px;
+      line-height: 1;
+    }
+
+
+    .submenu {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin-top: 0;
+      margin-left: 4px;
+      padding-left: 0;
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: max-height 0.36s ease, opacity 0.26s ease, transform 0.28s ease;
+      pointer-events: none;
+    }
+
+    .submenu.open {
+      max-height: 190px;
+      opacity: 1;
+      transform: translateY(0);
+      margin-top: 12px;
+      pointer-events: auto;
+    }
+
+    .submenu-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 28px;
+      padding: 0 10px;
+      line-height: 1;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateX(-6px);
+      transition: opacity 0.26s ease, transform 0.26s ease, background 0.18s ease;
+      border-radius: 6px;
+    }
+
+    .submenu-row + .submenu-row { margin-top: 12px; }
+
+    .submenu.open .submenu-row:nth-child(1) { transition-delay: 0.05s; opacity: 1; transform: translateX(0); }
+    .submenu.open .submenu-row:nth-child(2) { transition-delay: 0.10s; opacity: 1; transform: translateX(0); }
+    .submenu.open .submenu-row:nth-child(3) { transition-delay: 0.15s; opacity: 1; transform: translateX(0); }
+    .submenu.open .submenu-row:nth-child(4) { transition-delay: 0.20s; opacity: 1; transform: translateX(0); }
+
+    .submenu-row:hover { background: rgba(255, 255, 255, 0.035); }
+
+    .submenu-row .sub-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: #AEB2BA;
+      letter-spacing: 0.2px;
+      line-height: 1;
+    }
+
+
+    .menu-row.selected,
+    .submenu-row.selected {
+      background: rgba(255, 255, 255, 0.045);
+      border-radius: 6px;
+    }
+
+    .menu-row.selected .icon,
+    .submenu-row.selected .sub-icon {
+      filter: brightness(0) saturate(100%) invert(54%) sepia(90%) saturate(1100%) hue-rotate(255deg) brightness(90%) contrast(101%);
+    }
+
+    .menu-footer-pad { height: 8px; }
+
+
+    .footer-block {
+      position: absolute;
+      left: 12px;
+      bottom: 32px;
+      transform: translateY(50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 4;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .footer-avatar {
+      width: clamp(32px, 3vw, 42px);
+      height: clamp(32px, 3vw, 42px);
+      border-radius: 50%;
+      object-fit: cover;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+      flex-shrink: 0;
+    }
+
+    .footer-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .footer-title {
+      font-size: clamp(14px, 1.25vw, 17px);
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.82);
+      letter-spacing: 0.3px;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .footer-sub {
+      margin-top: 2px;
+      font-size: clamp(10px, 0.8vw, 12px);
+      font-weight: 400;
+      color: rgba(140, 146, 150, 0.50);
+      letter-spacing: 0.3px;
+    }
+
+    .footer-chevron {
+      width: 8px;
+      height: 8px;
+      border-top: 1.5px solid rgba(255, 255, 255, 0.85);
+      border-right: 1.5px solid rgba(255, 255, 255, 0.85);
+      transform: rotate(45deg);
+      opacity: 0.95;
+      flex-shrink: 0;
+      margin-left: 24px;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: border-color 0.18s ease, opacity 0.18s ease;
+    }
+
+    .footer-chevron:hover {
+      border-top-color: #ffffff;
+      border-right-color: #ffffff;
+      opacity: 1;
+    }
+
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+      z-index: 20;
+    }
+
+    .modal-backdrop.open { opacity: 1; visibility: visible; }
+
+    .popup {
+      width: min(340px, 80vw);
+      border-radius: 16px;
+      padding: 22px 20px;
+      background: rgba(4, 8, 11, 0.78);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      transform: translateY(10px) scale(0.97);
+      opacity: 0;
+      transition: transform 0.28s cubic-bezier(.2,.8,.3,1), opacity 0.24s ease;
+      color: #AEB2BA;
+    }
+
+    .modal-backdrop.open .popup { transform: translateY(0) scale(1); opacity: 1; }
+
+    .popup-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .popup-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+      flex-shrink: 0;
+    }
+
+    .popup-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+      letter-spacing: 0.3px;
+    }
+
+    .password-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .password-label {
+      font-size: 11px;
+      font-weight: 400;
+      color: rgba(140, 146, 150, 0.65);
+      letter-spacing: 0.3px;
+      text-align: left;
+    }
+
+    .password-field {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.38);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+      cursor: pointer;
+    }
+
+    .password-text {
+      flex: 1;
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      color: rgba(200, 206, 212, 0.78);
+      filter: blur(3.5px);
+      user-select: none;
+      transition: filter 0.2s ease;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .password-field:hover .password-text { filter: blur(0); user-select: text; }
+
+    .copy-icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      object-fit: contain;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      filter: brightness(0) saturate(100%) invert(80%) sepia(6%) saturate(200%) hue-rotate(180deg) brightness(95%) contrast(85%);
+      cursor: pointer;
+    }
+
+    .password-field:hover .copy-icon { opacity: 0.85; pointer-events: auto; }
+    .copy-icon:hover { opacity: 1; transform: scale(1.08); }
+
+
+    .right-content {
+      --gb-scale: 1.18;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 76px 24px 76px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      pointer-events: none;
+      user-select: none;
+      overflow: visible;
+      z-index: 5;
+    }
+    .right-content.visible { pointer-events: auto; }
+
+    .config-page {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .config-page.active {
+      display: flex;
+      animation: pageIn 0.28s cubic-bezier(.2,.8,.3,1) both;
+    }
+
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .groupboxes-grid {
+      --gb-scale: 1.18;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: calc(12px * var(--gb-scale)) calc(20px * var(--gb-scale));
+      align-items: start;
+      width: 100%;
+      overflow: visible;
+    }
+
+    .groupbox-col {
+      display: flex;
+      flex-direction: column;
+      gap: calc(12px * var(--gb-scale));
+      min-width: 0;
+      overflow: visible;
+    }
+
+    .groupbox-block {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: visible;
+    }
+
+    .groupbox-title {
+      font-size: calc(9.5px * var(--gb-scale));
+      font-weight: 500;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #777B83;
+      padding-left: 2px;
+      line-height: 1;
+      margin-bottom: calc(4px * var(--gb-scale));
+    }
+
+
+    .groupbox {
+      display: flex;
+      flex-direction: column;
+      border-radius: calc(7px * var(--gb-scale));
+      background: rgba(8, 11, 15, 0.55);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.075);
+      overflow: visible;
+    }
+
+    .groupbox-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(6px * var(--gb-scale));
+      height: calc(29px * var(--gb-scale));
+      padding: 0 calc(9px * var(--gb-scale));
+      overflow: visible;
+    }
+
+    .groupbox-row + .groupbox-row {
+      border-top: 1px solid rgba(255, 255, 255, 0.045);
+    }
+
+    .groupbox-row .row-label {
+      font-size: calc(11.5px * var(--gb-scale));
+      font-weight: 500;
+      color: #B2B7BF;
+      letter-spacing: 0.1px;
+      line-height: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .row-controls {
+      display: flex;
+      align-items: center;
+      gap: calc(5px * var(--gb-scale));
+      flex-shrink: 0;
+    }
+
+
+    .switch {
+      position: relative;
+      width: calc(30px * var(--gb-scale));
+      height: calc(16px * var(--gb-scale));
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.2s ease;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: calc(2px * var(--gb-scale));
+      left: calc(2px * var(--gb-scale));
+      width: calc(12px * var(--gb-scale));
+      height: calc(12px * var(--gb-scale));
+      border-radius: 50%;
+      background: #c7ccd2;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+      transition: transform 0.2s cubic-bezier(.2,.8,.3,1), background 0.2s ease;
+    }
+
+    .switch.on {
+      background: #7d63b0;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    }
+
+    .switch.on::after {
+      transform: translateX(calc(14px * var(--gb-scale)));
+      background: #ffffff;
+    }
+
+
+    .keybind-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: calc(34px * var(--gb-scale));
+      height: calc(20px * var(--gb-scale));
+      padding: 0 calc(5px * var(--gb-scale));
+      border-radius: calc(5px * var(--gb-scale));
+      background: rgba(4, 8, 11, 0.78);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      color: #B2B7BF;
+      font-family: inherit;
+      font-size: calc(9px * var(--gb-scale));
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+    }
+
+    .keybind-btn:hover { border-color: rgba(255, 255, 255, 0.22); color: #fff; }
+    .keybind-btn.listening {
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+
+    .dropdown {
+      position: relative;
+      width: calc(92px * var(--gb-scale));
+      flex-shrink: 0;
+    }
+
+    .dropdown-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(4px * var(--gb-scale));
+      width: 100%;
+      height: calc(21px * var(--gb-scale));
+      padding: 0 calc(5px * var(--gb-scale)) 0 calc(7px * var(--gb-scale));
+      border-radius: calc(5px * var(--gb-scale));
+      background: rgba(4, 8, 11, 0.78);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+      color: #C7CCD2;
+      font-family: inherit;
+      font-size: calc(9.5px * var(--gb-scale));
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .dropdown-toggle:hover { border-color: rgba(255, 255, 255, 0.16); }
+    .dropdown.open .dropdown-toggle {
+      border-color: rgba(255, 255, 255, 0.28);
+      background: rgba(10, 14, 19, 0.92);
+    }
+
+    .dropdown-arrow {
+      width: calc(5px * var(--gb-scale));
+      height: calc(5px * var(--gb-scale));
+      border-right: 1.2px solid #777B83;
+      border-bottom: 1.2px solid #777B83;
+      transform: rotate(45deg) translateY(-1px);
+      transition: transform 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .dropdown.open .dropdown-arrow { transform: rotate(-135deg) translateY(-1px); }
+
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      min-width: 100%;
+      max-height: 220px;
+      overflow-y: auto;
+      background: rgba(4, 8, 11, 0.88);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: calc(7px * var(--gb-scale));
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.72);
+      padding: 3px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+      z-index: 100;
+    }
+
+    .dropdown.open .dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .dropdown-option {
+      padding: calc(4px * var(--gb-scale)) calc(6px * var(--gb-scale));
+      border-radius: calc(4px * var(--gb-scale));
+      font-size: calc(9.5px * var(--gb-scale));
+      font-weight: 500;
+      color: #B2B7BF;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .dropdown-option:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+    .dropdown-option.selected { background: rgba(255, 255, 255, 0.12); color: #fff; }
+
+
+    .input {
+      width: calc(44px * var(--gb-scale));
+      height: calc(21px * var(--gb-scale));
+      background: rgba(4, 8, 11, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: calc(5px * var(--gb-scale));
+      color: #C7CCD2;
+      font-family: inherit;
+      font-size: calc(9.5px * var(--gb-scale));
+      font-weight: 500;
+      padding: 0 2px;
+      text-align: center;
+      outline: none;
+      flex-shrink: 0;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .input:focus {
+      border-color: rgba(255, 255, 255, 0.28);
+      background: rgba(10, 14, 19, 0.92);
+    }
+    .input::-webkit-outer-spin-button,
+    .input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+
+    .rect-slider {
+      position: relative;
+      width: calc(78px * var(--gb-scale));
+      height: calc(17px * var(--gb-scale));
+      border-radius: calc(5px * var(--gb-scale));
+      background: rgba(4, 8, 11, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+      cursor: pointer;
+      flex-shrink: 0;
+      user-select: none;
+      transition: border-color 0.18s ease;
+    }
+
+    .rect-slider:hover { border-color: rgba(255, 255, 255, 0.18); }
+
+    .rect-slider-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 50%;
+      background: #7d63b0;
+      border-right: 1px solid rgba(255, 255, 255, 0.3);
+      pointer-events: none;
+    }
+
+    .rect-slider-val {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: calc(8.5px * var(--gb-scale));
+      font-weight: 600;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .login {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      --adv-color: #5b21b6;
+      zoom: 0.6875;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    body.authed .login { display: none; }
+    body:not(.authed) .ui-shell { display: none; }
+
+    .login .stripe {
+      height: 100%;
+      width: 100%;
+      display: flex;
+      align-items: stretch;
+      background: #000;
+      color: #e8e4dc;
+      overflow: hidden;
+    }
+
+    .login .left, .login .right { position: relative; overflow: hidden; }
+    .login .left::before, .login .right::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(135deg, rgba(232,228,220,.03) 0px, rgba(232,228,220,.03) 1.455px, transparent 1.455px, transparent 13.091px);
+      pointer-events: none;
+    }
+    .login .left > *, .login .right > * { position: relative; z-index: 1; }
+
+    .login .left {
+      display: none;
+      flex: 1;
+      padding: 48px 40px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border-right: 1.455px solid #1a1a1a;
+      background: #050505;
+      transition: flex-basis .25s ease, max-width .25s ease, border-color .25s ease;
+    }
+    .login .left .quote {
+      font-size: 38px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: -.02em;
+      color: #e8e4dc;
+      white-space: nowrap;
+      position: relative;
+      left: 0.7px;
+      top: -3.6px;
+      transition: font-size .25s ease, color .25s ease, transform .25s ease;
+    }
+    .login .left .quote em {
+      font-style: normal;
+      color: var(--adv-color, #5b21b6);
+      transition: color .25s ease;
+    }
+
+    .login .right {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 56px 24px 24px;
+      background: #050505;
+      transition: opacity .22s ease, transform .22s ease, flex-basis .25s ease, padding .25s ease;
+    }
+    .login .card { width: 100%; max-width: 460px; }
+    .login h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      margin-bottom: 8px;
+      color: #f0ece4;
+    }
+    .login p.sub {
+      font-size: 16px;
+      color: #8a8478;
+      margin-bottom: 30px;
+      line-height: 1.5;
+    }
+
+    .login .field { margin-bottom: 18px; }
+    .login label {
+      display: block;
+      font-size: 14.5px;
+      color: #a8a296;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .login input {
+      width: 100%;
+      font: inherit;
+      font-size: 16.5px;
+      color: #f0ece4;
+      background: #070707;
+      border: 1px solid #222;
+      border-radius: 6px;
+      padding: 11px 13px;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+    .login input::placeholder { color: #4a4a4a; }
+    .login input:focus {
+      border-color: var(--adv-color, #5b21b6);
+      box-shadow: 0 0 0 3px rgba(91,33,182,.28);
+    }
+    .login input:-webkit-autofill {
+      -webkit-box-shadow: 0 0 0 100px #070707 inset;
+      -webkit-text-fill-color: #f0ece4;
+    }
+
+    .login .btn {
+      width: 100%;
+      font: inherit;
+      font-size: 16.5px;
+      font-weight: 600;
+      color: #000;
+      background: #e8e4dc;
+      border: 0;
+      border-radius: 6px;
+      padding: 12px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background .15s;
+    }
+    .login .btn:hover { background: #d6d1c7; }
+    .login .btn:active { transform: scale(.99); }
+    .login .btn:disabled { opacity: .6; cursor: default; }
+
+    .login .alt {
+      text-align: center;
+      font-size: 14px;
+      color: #8a8478;
+      margin-top: 24px;
+    }
+    .login .alt button {
+      background: none;
+      border: 0;
+      padding: 0;
+      font: inherit;
+      font-size: 14px;
+      color: var(--adv-color, #5b21b6);
+      cursor: pointer;
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .login .alt button:hover { color: #7c3aed; }
+
+    .login .err {
+      min-height: 16px;
+      font-size: 13.5px;
+      color: #d98a8a;
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    html.dragging .login .right {
+      opacity: 0;
+      transform: translateY(6px);
+      flex-basis: 0%;
+      width: 0;
+      padding-left: 0;
+      padding-right: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    html.dragging .login .left {
+      flex-basis: 100%;
+      max-width: none;
+      border-right-color: transparent;
+      padding: 0;
+    }
+    html.dragging .login .left .quote {
+      font-size: 50px;
+      color: #f0ece4;
+      transform: scale(1.02);
+    }
+    html.dragging .login .left .quote em { color: var(--adv-color, #5b21b6); }
+
+    @media (min-width: 560px) {
+      .login .left { display: flex; }
+      .login .right { padding: 48px 40px; }
+    }
+  </style>
 </head>
 <body>
-<div class="bgfx" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><div class="dots"></div></div>
-
-<header><span>vilee</span></header>
-
-<main>
-  <div class="stack" id="stack">
-    <section class="form">
-      <h1>Sign in</h1>
-      <div class="alert" id="alert" role="alert"></div>
-      <form id="login" novalidate>
-        <div class="field">
-          <div class="row"><label for="key">License key</label></div>
-          <input id="key" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+  <div class="login" id="login">
+    <div class="stripe">
+      <div class="left">
+        <div class="quote">your hidden <em>advantage</em></div>
+      </div>
+      <div class="right">
+        <div class="card">
+          <h1>Sign in</h1>
+          <p class="sub">hai bro @alex if you find bugs</p>
+          <div class="field">
+            <label for="username">Username</label>
+            <input id="username" type="text" placeholder="we love vile right?" autocomplete="username" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" type="password" placeholder="••••••••" autocomplete="current-password">
+          </div>
+          <button class="btn" id="loginBtn" type="button">Sign in</button>
+          <p class="alt">Don't have an account? <button type="button">Sign up</button></p>
+          <p class="err" id="loginErr"></p>
         </div>
-        <div class="field">
-          <div class="row"><label for="token">Token</label></div>
-          <input id="token" type="text" placeholder="Your token from the bot" autocomplete="off" spellcheck="false" required>
-        </div>
-        <button type="submit" class="primary" id="submit">Sign in</button>
-      </form>
-    </section>
+      </div>
+    </div>
   </div>
-</main>
+  <div class="ui-shell">
+    <div class="glass-left">
+      <div class="brand">
+        <img class="logo" src="https://cdn.corenexis.com/f/6zChv2AG.png" alt="Vile logo">
+        <div class="meta">
+          <span class="name">Vile</span>
+          <span class="sub">Roblox client</span>
+        </div>
+      </div>
 
-<div class="dash" id="dash">
-  <div class="dwrap">
-    <div class="dtabs" id="dtabs">
-      <button class="on" data-t="main">Main</button>
-      <button data-t="configs">Configs</button>
-      <span class="lic" id="lic"></span>
+      <div class="menu">
+        <div class="menu-header">Combat</div>
+
+        <div class="menu-row rage">
+          <img class="icon" src="https://img.icons8.com/?size=100&id=87365&format=png&color=000000" alt="rage icon">
+          <span class="label">Rage</span>
+        </div>
+
+        <div class="menu-row legit" id="legitToggle" data-select="legit">
+          <img class="icon" src="https://img.icons8.com/?size=100&id=oGGmeg42TTbU&format=png&color=000000" alt="legit icon">
+          <span class="label">Legit</span>
+        </div>
+
+        <div class="submenu" id="legitSubmenu">
+          <div class="submenu-row selectable" data-select="silent" id="silentTab">
+            <img class="sub-icon" src="https://img.icons8.com/?size=100&id=GzpxxdqAKZZd&format=png&color=000000" alt="silent aim icon">
+            <span class="sub-label">Silent Aim</span>
+          </div>
+          <div class="submenu-row selectable" data-select="aimassist">
+            <img class="sub-icon" src="https://img.icons8.com/?size=100&id=89803&format=png&color=000000" alt="aim assist icon">
+            <span class="sub-label">Aim Assist</span>
+          </div>
+          <div class="submenu-row selectable" data-select="triggerbot">
+            <img class="sub-icon" src="https://img.icons8.com/?size=100&id=v9rB2FdnUTZh&format=png&color=000000" alt="triggerbot icon">
+            <span class="sub-label">Triggerbot</span>
+          </div>
+          <div class="submenu-row selectable" data-select="magnetic">
+            <img class="sub-icon" src="https://img.icons8.com/?size=100&id=GdpOyJ3FI3TE&format=png&color=000000" alt="magnetic icon">
+            <span class="sub-label">Magnetic</span>
+          </div>
+        </div>
+
+        <div class="menu-header secondary">Secondary</div>
+
+        <div class="menu-row" id="playersToggle" data-select="players">
+          <img class="icon" src="https://img.icons8.com/?size=100&id=wqheQntRk96c&format=png&color=000000" alt="players icon">
+          <span class="label">Players</span>
+        </div>
+
+        <div class="submenu" id="playersSubmenu">
+          <div class="submenu-row selectable" data-select="bboxes">
+            <img class="sub-icon" src="https://img.icons8.com/?size=100&id=25965&format=png&color=000000" alt="bounding box icon">
+            <span class="sub-label">Bounding Boxes</span>
+          </div>
+          <div class="submenu-row selectable" data-select="indicator">
+            <img class="sub-icon" src="https://img.icons8.com/?size=100&id=IOdrUofMto8h&format=png&color=000000" alt="indicator icon">
+            <span class="sub-label">Indicator</span>
+          </div>
+          <div class="submenu-row selectable" data-select="chams">
+            <img class="sub-icon" src="https://img.icons8.com/?size=100&id=59823&format=png&color=000000" alt="chams icon">
+            <span class="sub-label">Chams</span>
+          </div>
+          <div class="submenu-row selectable" data-select="animations">
+            <img class="sub-icon" src="https://img.icons8.com/?size=100&id=59823&format=png&color=000000" alt="animations icon">
+            <span class="sub-label">Animations</span>
+          </div>
+        </div>
+
+        <div class="menu-row world-row" id="worldRow">
+          <img class="icon" src="https://img.icons8.com/?size=100&id=58751&format=png&color=000000" alt="world icon">
+          <span class="label">World</span>
+        </div>
+
+        <div class="menu-footer-pad"></div>
+      </div>
+
+      <div class="footer-block">
+        <img class="footer-avatar" src="https://cdn.discordapp.com/avatars/1437736477227221033/77080b87d6776419188021d1a1a030f2.webp?size=1024" alt="avatar">
+        <div class="footer-meta">
+          <span class="footer-title">Thread</span>
+          <span class="footer-sub">67 days left</span>
+        </div>
+        <span class="footer-chevron" id="openPopup"></span>
+      </div>
     </div>
 
-    <section class="dpage on" id="t-main">
-      <div class="mseg" id="mseg"></div>
-      <div id="mbody"></div>
-    </section>
+    <div class="glass-right">
+      <div class="hairline"></div>
+      <div class="hairline-footer"></div>
 
-    <section class="dpage" id="t-configs">
-      <div class="cfgs" id="cfgs"></div>
-    </section>
+      <div class="right-content" id="rightContent">
+
+        <div class="config-page active" data-page="silent">
+          <div class="groupboxes-grid">
+            <div class="groupbox-col">
+              <div class="groupbox-block">
+                <div class="groupbox-title">General</div>
+                <div class="groupbox">
+                  <div class="groupbox-row">
+                    <span class="row-label">Enabled</span>
+                    <div class="row-controls">
+                      <button class="keybind-btn" type="button" data-keybind-btn="enabled">RButton</button>
+                      <div class="switch on" data-field="enabled" role="switch" aria-checked="true" tabindex="0"></div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Mode</span>
+                    <div class="row-controls">
+                      <div class="dropdown" data-field="mode" data-value="always">
+                        <button class="dropdown-toggle" type="button">
+                          <span class="dropdown-value">Always</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                          <div class="dropdown-option selected" data-value="always">Always</div>
+                          <div class="dropdown-option" data-value="keybind">Keybind</div>
+                          <div class="dropdown-option" data-value="toggle">Toggle</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Keybind</span>
+                    <div class="row-controls">
+                      <button class="keybind-btn" type="button" data-keybind-btn="keybind">RButton</button>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">FOV</span>
+                    <div class="row-controls">
+                      <div class="rect-slider" data-field="fov" data-min="1" data-max="90" data-value="15.5">
+                        <div class="rect-slider-fill" style="width: 17.4%"></div>
+                        <span class="rect-slider-val">15.5</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Draw FOV</span>
+                    <div class="row-controls">
+                      <div class="switch on" data-field="drawFov" role="switch" aria-checked="true" tabindex="0"></div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">FOV Mode</span>
+                    <div class="row-controls">
+                      <div class="dropdown" data-field="fovMode" data-value="3d">
+                        <button class="dropdown-toggle" type="button">
+                          <span class="dropdown-value">3D</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                          <div class="dropdown-option selected" data-value="3d">3D</div>
+                          <div class="dropdown-option" data-value="2d">2D</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="groupbox-block">
+                <div class="groupbox-title">Prediction</div>
+                <div class="groupbox">
+                  <div class="groupbox-row">
+                    <span class="row-label">Prediction X</span>
+                    <div class="row-controls">
+                      <input class="input" type="number" min="-10" max="10" step="0.01" value="0" data-field="predictionX">
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Prediction Y</span>
+                    <div class="row-controls">
+                      <input class="input" type="number" min="-10" max="10" step="0.01" value="0" data-field="predictionY">
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Prediction Z</span>
+                    <div class="row-controls">
+                      <input class="input" type="number" min="-10" max="10" step="0.01" value="0" data-field="predictionZ">
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Hit Chance</span>
+                    <div class="row-controls">
+                      <div class="rect-slider" data-field="hitchance" data-min="0" data-max="100" data-value="100">
+                        <div class="rect-slider-fill" style="width: 100%"></div>
+                        <span class="rect-slider-val">100</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Max Range</span>
+                    <div class="row-controls">
+                      <input class="input" type="number" min="0" max="1000" step="1" value="0" data-field="maxRange">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="groupbox-col">
+              <div class="groupbox-block">
+                <div class="groupbox-title">Spread</div>
+                <div class="groupbox">
+                  <div class="groupbox-row">
+                    <span class="row-label">Spread Revolver</span>
+                    <div class="row-controls">
+                      <input class="input" type="number" min="0" max="10" step="0.0001" value="1" data-field="spreadScaleRevolver">
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Spread Tactical</span>
+                    <div class="row-controls">
+                      <input class="input" type="number" min="0" max="10" step="0.0001" value="0.5385" data-field="spreadScaleTacticalShotgun">
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Spread Double</span>
+                    <div class="row-controls">
+                      <input class="input" type="number" min="0" max="10" step="0.0001" value="0.70" data-field="spreadScaleDoubleBarrel">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="groupbox-block">
+                <div class="groupbox-title">Body Part</div>
+                <div class="groupbox">
+                  <div class="groupbox-row">
+                    <span class="row-label">Body Part</span>
+                    <div class="row-controls">
+                      <div class="dropdown" data-field="bodypart" data-value="uppertorso">
+                        <button class="dropdown-toggle" type="button">
+                          <span class="dropdown-value">Upper Torso</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                          <div class="dropdown-option" data-value="head">Head</div>
+                          <div class="dropdown-option selected" data-value="uppertorso">Upper Torso</div>
+                          <div class="dropdown-option" data-value="lowertorso">Lower Torso</div>
+                          <div class="dropdown-option" data-value="arms">Arms</div>
+                          <div class="dropdown-option" data-value="legs">Legs</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Closest Point</span>
+                    <div class="row-controls">
+                      <div class="switch" data-field="closestPoint" role="switch" aria-checked="false" tabindex="0"></div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Closest Scale</span>
+                    <div class="row-controls">
+                      <input class="input" type="number" min="0" max="10" step="0.01" value="1" data-field="closestPointScale">
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Bullet Redirect</span>
+                    <div class="row-controls">
+                      <div class="switch" data-field="clientBulletRedirection" role="switch" aria-checked="false" tabindex="0"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="config-page" data-page="aimassist">
+          <div class="groupboxes-grid">
+            <div class="groupbox-col">
+              <div class="groupbox-block">
+                <div class="groupbox-title">General</div>
+                <div class="groupbox">
+                  <div class="groupbox-row">
+                    <span class="row-label">Enabled</span>
+                    <div class="row-controls">
+                      <button class="keybind-btn" type="button" data-keybind-btn="enabled">Q</button>
+                      <div class="switch on" data-field="enabled" role="switch" aria-checked="true" tabindex="0"></div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Mode</span>
+                    <div class="row-controls">
+                      <div class="dropdown" data-field="mode" data-value="toggle">
+                        <button class="dropdown-toggle" type="button">
+                          <span class="dropdown-value">Toggle</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                          <div class="dropdown-option" data-value="always">Always</div>
+                          <div class="dropdown-option" data-value="keybind">Keybind</div>
+                          <div class="dropdown-option selected" data-value="toggle">Toggle</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Keybind</span>
+                    <div class="row-controls">
+                      <button class="keybind-btn" type="button" data-keybind-btn="keybind">Q</button>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Smoothness</span>
+                    <div class="row-controls">
+                      <input class="input" type="number" min="1" max="100" step="1" value="18" data-field="smoothness">
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Acquire Radius</span>
+                    <div class="row-controls">
+                      <input class="input" type="number" min="0" max="500" step="1" value="160" data-field="acquireRadius">
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Stop Radius</span>
+                    <div class="row-controls">
+                      <input class="input" type="number" min="0" max="50" step="0.1" value="2" data-field="stopRadius">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="groupbox-col">
+              <div class="groupbox-block">
+                <div class="groupbox-title">Target</div>
+                <div class="groupbox">
+                  <div class="groupbox-row">
+                    <span class="row-label">Body Part</span>
+                    <div class="row-controls">
+                      <div class="dropdown" data-field="bodypart" data-value="uppertorso">
+                        <button class="dropdown-toggle" type="button">
+                          <span class="dropdown-value">Upper Torso</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                          <div class="dropdown-option" data-value="head">Head</div>
+                          <div class="dropdown-option selected" data-value="uppertorso">Upper Torso</div>
+                          <div class="dropdown-option" data-value="lowertorso">Lower Torso</div>
+                          <div class="dropdown-option" data-value="arms">Arms</div>
+                          <div class="dropdown-option" data-value="legs">Legs</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Closest Point</span>
+                    <div class="row-controls">
+                      <div class="switch" data-field="closestPoint" role="switch" aria-checked="false" tabindex="0"></div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Closest Scale</span>
+                    <div class="row-controls">
+                      <input class="input" type="number" min="0" max="10" step="0.01" value="1" data-field="closestPointScale">
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">POV</span>
+                    <div class="row-controls">
+                      <div class="switch" data-field="povEnabled" role="switch" aria-checked="false" tabindex="0"></div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">POV Mode</span>
+                    <div class="row-controls">
+                      <div class="dropdown" data-field="pov" data-value="firstperson">
+                        <button class="dropdown-toggle" type="button">
+                          <span class="dropdown-value">Firstperson</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                          <div class="dropdown-option selected" data-value="firstperson">Firstperson</div>
+                          <div class="dropdown-option" data-value="thirdperson">Thirdperson</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="config-page" data-page="triggerbot">
+          <div class="groupboxes-grid">
+            <div class="groupbox-col">
+              <div class="groupbox-block">
+                <div class="groupbox-title">General</div>
+                <div class="groupbox">
+                  <div class="groupbox-row">
+                    <span class="row-label">Enabled</span>
+                    <div class="row-controls">
+                      <button class="keybind-btn" type="button" data-keybind-btn="enabled">F1</button>
+                      <div class="switch on" data-field="enabled" role="switch" aria-checked="true" tabindex="0"></div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Mode</span>
+                    <div class="row-controls">
+                      <div class="dropdown" data-field="mode" data-value="toggle">
+                        <button class="dropdown-toggle" type="button">
+                          <span class="dropdown-value">Toggle</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                          <div class="dropdown-option" data-value="always">Always</div>
+                          <div class="dropdown-option" data-value="keybind">Keybind</div>
+                          <div class="dropdown-option selected" data-value="toggle">Toggle</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Keybind</span>
+                    <div class="row-controls">
+                      <button class="keybind-btn" type="button" data-keybind-btn="keybind">F1</button>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Targeting</span>
+                    <div class="row-controls">
+                      <div class="dropdown" data-field="targeting" data-value="humanoid">
+                        <button class="dropdown-toggle" type="button">
+                          <span class="dropdown-value">Humanoid</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                          <div class="dropdown-option selected" data-value="humanoid">Humanoid</div>
+                          <div class="dropdown-option" data-value="npc">NPC</div>
+                          <div class="dropdown-option" data-value="all">All</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">FOV</span>
+                    <div class="row-controls">
+                      <div class="rect-slider" data-field="fov" data-min="1" data-max="90" data-value="15.5">
+                        <div class="rect-slider-fill" style="width: 17.4%"></div>
+                        <span class="rect-slider-val">15.5</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Draw FOV</span>
+                    <div class="row-controls">
+                      <div class="switch on" data-field="drawFov" role="switch" aria-checked="true" tabindex="0"></div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">FOV Mode</span>
+                    <div class="row-controls">
+                      <div class="dropdown" data-field="fovMode" data-value="2d">
+                        <button class="dropdown-toggle" type="button">
+                          <span class="dropdown-value">2D</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                          <div class="dropdown-option" data-value="3d">3D</div>
+                          <div class="dropdown-option selected" data-value="2d">2D</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="groupbox-col">
+              <div class="groupbox-block">
+                <div class="groupbox-title">Timing</div>
+                <div class="groupbox">
+                  <div class="groupbox-row">
+                    <span class="row-label">Delay (ms)</span>
+                    <div class="row-controls">
+                      <input class="input" type="number" min="0" max="1000" step="1" value="0" data-field="delayMs">
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Shot Delay (ms)</span>
+                    <div class="row-controls">
+                      <input class="input" type="number" min="0" max="1000" step="1" value="80" data-field="shotDelayMs">
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Burst Duration</span>
+                    <div class="row-controls">
+                      <input class="input" type="number" min="0" max="1000" step="1" value="180" data-field="burstDurationMs">
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Part Radius</span>
+                    <div class="row-controls">
+                      <input class="input" type="number" min="0" max="20" step="0.1" value="1.5" data-field="partRadius">
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Hold (ms)</span>
+                    <div class="row-controls">
+                      <input class="input" type="number" min="0" max="1000" step="1" value="30" data-field="holdMs">
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Max Range</span>
+                    <div class="row-controls">
+                      <input class="input" type="number" min="0" max="1000" step="1" value="0" data-field="maxRange">
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Hit Chance</span>
+                    <div class="row-controls">
+                      <div class="rect-slider" data-field="hitchance" data-min="0" data-max="100" data-value="100">
+                        <div class="rect-slider-fill" style="width: 100%"></div>
+                        <span class="rect-slider-val">100</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="config-page" data-page="magnetic">
+          <div class="groupboxes-grid">
+            <div class="groupbox-col">
+              <div class="groupbox-block">
+                <div class="groupbox-title">General</div>
+                <div class="groupbox">
+                  <div class="groupbox-row">
+                    <span class="row-label">Enabled</span>
+                    <div class="row-controls">
+                      <button class="keybind-btn" type="button" data-keybind-btn="enabled">X</button>
+                      <div class="switch on" data-field="enabled" role="switch" aria-checked="true" tabindex="0"></div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Mode</span>
+                    <div class="row-controls">
+                      <div class="dropdown" data-field="mode" data-value="always">
+                        <button class="dropdown-toggle" type="button">
+                          <span class="dropdown-value">Always</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                          <div class="dropdown-option selected" data-value="always">Always</div>
+                          <div class="dropdown-option" data-value="keybind">Keybind</div>
+                          <div class="dropdown-option" data-value="toggle">Toggle</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Keybind</span>
+                    <div class="row-controls">
+                      <button class="keybind-btn" type="button" data-keybind-btn="keybind">X</button>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Strength</span>
+                    <div class="row-controls">
+                      <input class="input" type="number" min="1" max="100" step="1" value="20" data-field="strength">
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">FOV</span>
+                    <div class="row-controls">
+                      <div class="rect-slider" data-field="fov" data-min="1" data-max="90" data-value="15.5">
+                        <div class="rect-slider-fill" style="width: 17.4%"></div>
+                        <span class="rect-slider-val">15.5</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="groupbox-col">
+              <div class="groupbox-block">
+                <div class="groupbox-title">Display</div>
+                <div class="groupbox">
+                  <div class="groupbox-row">
+                    <span class="row-label">Draw FOV</span>
+                    <div class="row-controls">
+                      <div class="switch on" data-field="drawFov" role="switch" aria-checked="true" tabindex="0"></div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">FOV Mode</span>
+                    <div class="row-controls">
+                      <div class="dropdown" data-field="fovMode" data-value="2d">
+                        <button class="dropdown-toggle" type="button">
+                          <span class="dropdown-value">2D</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                          <div class="dropdown-option" data-value="3d">3D</div>
+                          <div class="dropdown-option selected" data-value="2d">2D</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">POV Enabled</span>
+                    <div class="row-controls">
+                      <div class="switch" data-field="povEnabled" role="switch" aria-checked="false" tabindex="0"></div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">POV</span>
+                    <div class="row-controls">
+                      <div class="dropdown" data-field="pov" data-value="firstperson">
+                        <button class="dropdown-toggle" type="button">
+                          <span class="dropdown-value">Firstperson</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                          <div class="dropdown-option selected" data-value="firstperson">Firstperson</div>
+                          <div class="dropdown-option" data-value="thirdperson">Thirdperson</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="config-page" data-page="animations">
+          <div class="groupboxes-grid">
+            <div class="groupbox-col">
+              <div class="groupbox-block">
+                <div class="groupbox-title">Animation</div>
+                <div class="groupbox">
+                  <div class="groupbox-row">
+                    <span class="row-label">Enabled</span>
+                    <div class="row-controls">
+                      <div class="switch on" data-field="enabled" role="switch" aria-checked="true" tabindex="0"></div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Idle</span>
+                    <div class="row-controls">
+                      <div class="dropdown" data-field="idle" data-value="zombie">
+                        <button class="dropdown-toggle" type="button">
+                          <span class="dropdown-value">Zombie</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                          <div class="dropdown-option selected" data-value="zombie">Zombie</div>
+                          <div class="dropdown-option" data-value="ninja">Ninja</div>
+                          <div class="dropdown-option" data-value="robot">Robot</div>
+                          <div class="dropdown-option" data-value="zombieclassic">Zombie Classic</div>
+                          <div class="dropdown-option" data-value="levitation">Levitation</div>
+                          <div class="dropdown-option" data-value="stylish">Stylish</div>
+                          <div class="dropdown-option" data-value="cartoony">Cartoony</div>
+                          <div class="dropdown-option" data-value="superhero">Superhero</div>
+                          <div class="dropdown-option" data-value="elder">Elder</div>
+                          <div class="dropdown-option" data-value="toy">Toy</div>
+                          <div class="dropdown-option" data-value="oldschool">Oldschool</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Run</span>
+                    <div class="row-controls">
+                      <div class="dropdown" data-field="run" data-value="zombie">
+                        <button class="dropdown-toggle" type="button">
+                          <span class="dropdown-value">Zombie</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                          <div class="dropdown-option selected" data-value="zombie">Zombie</div>
+                          <div class="dropdown-option" data-value="ninja">Ninja</div>
+                          <div class="dropdown-option" data-value="robot">Robot</div>
+                          <div class="dropdown-option" data-value="zombieclassic">Zombie Classic</div>
+                          <div class="dropdown-option" data-value="levitation">Levitation</div>
+                          <div class="dropdown-option" data-value="stylish">Stylish</div>
+                          <div class="dropdown-option" data-value="cartoony">Cartoony</div>
+                          <div class="dropdown-option" data-value="superhero">Superhero</div>
+                          <div class="dropdown-option" data-value="elder">Elder</div>
+                          <div class="dropdown-option" data-value="toy">Toy</div>
+                          <div class="dropdown-option" data-value="oldschool">Oldschool</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Walk</span>
+                    <div class="row-controls">
+                      <div class="dropdown" data-field="walk" data-value="zombie">
+                        <button class="dropdown-toggle" type="button">
+                          <span class="dropdown-value">Zombie</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                          <div class="dropdown-option selected" data-value="zombie">Zombie</div>
+                          <div class="dropdown-option" data-value="ninja">Ninja</div>
+                          <div class="dropdown-option" data-value="robot">Robot</div>
+                          <div class="dropdown-option" data-value="zombieclassic">Zombie Classic</div>
+                          <div class="dropdown-option" data-value="levitation">Levitation</div>
+                          <div class="dropdown-option" data-value="stylish">Stylish</div>
+                          <div class="dropdown-option" data-value="cartoony">Cartoony</div>
+                          <div class="dropdown-option" data-value="superhero">Superhero</div>
+                          <div class="dropdown-option" data-value="elder">Elder</div>
+                          <div class="dropdown-option" data-value="toy">Toy</div>
+                          <div class="dropdown-option" data-value="oldschool">Oldschool</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Jump</span>
+                    <div class="row-controls">
+                      <div class="dropdown" data-field="jump" data-value="ninja">
+                        <button class="dropdown-toggle" type="button">
+                          <span class="dropdown-value">Ninja</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                          <div class="dropdown-option" data-value="zombie">Zombie</div>
+                          <div class="dropdown-option selected" data-value="ninja">Ninja</div>
+                          <div class="dropdown-option" data-value="robot">Robot</div>
+                          <div class="dropdown-option" data-value="zombieclassic">Zombie Classic</div>
+                          <div class="dropdown-option" data-value="levitation">Levitation</div>
+                          <div class="dropdown-option" data-value="stylish">Stylish</div>
+                          <div class="dropdown-option" data-value="cartoony">Cartoony</div>
+                          <div class="dropdown-option" data-value="superhero">Superhero</div>
+                          <div class="dropdown-option" data-value="elder">Elder</div>
+                          <div class="dropdown-option" data-value="toy">Toy</div>
+                          <div class="dropdown-option" data-value="oldschool">Oldschool</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Fall</span>
+                    <div class="row-controls">
+                      <div class="dropdown" data-field="fall" data-value="oldschool">
+                        <button class="dropdown-toggle" type="button">
+                          <span class="dropdown-value">Oldschool</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                          <div class="dropdown-option" data-value="zombie">Zombie</div>
+                          <div class="dropdown-option" data-value="ninja">Ninja</div>
+                          <div class="dropdown-option" data-value="robot">Robot</div>
+                          <div class="dropdown-option" data-value="zombieclassic">Zombie Classic</div>
+                          <div class="dropdown-option" data-value="levitation">Levitation</div>
+                          <div class="dropdown-option" data-value="stylish">Stylish</div>
+                          <div class="dropdown-option" data-value="cartoony">Cartoony</div>
+                          <div class="dropdown-option" data-value="superhero">Superhero</div>
+                          <div class="dropdown-option" data-value="elder">Elder</div>
+                          <div class="dropdown-option" data-value="toy">Toy</div>
+                          <div class="dropdown-option selected" data-value="oldschool">Oldschool</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
   </div>
-  <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
-  <div class="dt" id="dt"></div>
-</div>
 
-<script>
-(function () {
-  var $ = function (id) { return document.getElementById(id); };
-  var stack = $("stack"), form = $("login"), key = $("key"), token = $("token"), btn = $("submit");
-  var dEl = $("dash");
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="popup" id="popup">
+      <div class="popup-header">
+        <img class="popup-avatar" src="https://cdn.discordapp.com/avatars/1437736477227221033/77080b87d6776419188021d1a1a030f2.webp?size=1024" alt="avatar">
+        <span class="popup-title">Thread</span>
+      </div>
 
-  var IS_FILE = !/^https?:$/.test(location.protocol);
-  var store = {
-    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
-    del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
-  };
-  var BASE = (function () {
-    if (IS_FILE) {
-      var u = store.get("vile_api") || "";
-      if (!u) {
-        u = (prompt("Backend URL (example: https://your-app.example.com)") || "").trim().replace(/\/+$/, "");
-        if (u) store.set("vile_api", u);
+      <div class="password-wrap">
+        <span class="password-label">Password</span>
+        <div class="password-field" id="passwordField">
+          <span class="password-text" id="passwordText">macheteKtillmybonesdecay</span>
+          <img class="copy-icon" id="copyIcon" src="https://img.icons8.com/?size=100&id=86206&format=png&color=000000" alt="copy">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const legitToggle = document.getElementById('legitToggle');
+    const legitSubmenu = document.getElementById('legitSubmenu');
+    legitToggle.addEventListener('click', () => legitSubmenu.classList.toggle('open'));
+
+    const playersToggle = document.getElementById('playersToggle');
+    const playersSubmenu = document.getElementById('playersSubmenu');
+    playersToggle.addEventListener('click', () => playersSubmenu.classList.toggle('open'));
+
+    const pagesWithConfig = new Set(['silent', 'aimassist', 'triggerbot', 'magnetic', 'animations']);
+    const rightContent = document.getElementById('rightContent');
+    const pages = document.querySelectorAll('.config-page');
+
+    function showPage(name) {
+      if (!pagesWithConfig.has(name)) {
+        rightContent.classList.remove('visible');
+        return;
       }
-      return u;
+      pages.forEach(p => {
+        p.classList.remove('active');
+        if (p.dataset.page === name) {
+          void p.offsetWidth;
+          p.classList.add('active');
+        }
+      });
+      rightContent.classList.add('visible');
     }
-    var p = location.pathname.replace(/\/[^/]*$/, "");
-    return p === "/" || p === "" ? "" : p;
-  })();
-  function hdr() {
-    var h = { "Content-Type": "application/json" }, sid = store.get("vile_sid");
-    if (sid) h["X-Session-Id"] = sid;
-    return h;
-  }
-  var api = {
-    get: function (p) { return fetch(BASE + p, { credentials: "include", headers: hdr() }).then(function (r) { return r.json(); }); },
-    post: function (p, b) { return fetch(BASE + p, { method: "POST", headers: hdr(), credentials: "include", body: JSON.stringify(b || {}) }).then(function (r) { return r.json(); }); },
-    del: function (p) { return fetch(BASE + p, { method: "DELETE", headers: hdr(), credentials: "include" }).then(function (r) { return r.json(); }); }
-  };
-  var toastEl = $("dt"), toastT = null;
-  function dtoast(t) {
-    toastEl.textContent = t; toastEl.classList.add("on");
-    clearTimeout(toastT);
-    toastT = setTimeout(function () { toastEl.classList.remove("on"); }, 1900);
-  }
-  function fail(t, kind) {
-    toastEl.textContent = t; toastEl.classList.add("on");
-    clearTimeout(toastT);
-    toastT = setTimeout(function () { toastEl.classList.remove("on"); }, 4000);
-    if (kind === "shake") {
-      stack.classList.remove("shake"); void stack.offsetWidth; stack.classList.add("shake");
-    }
-  }
 
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    var v = key.value.trim(), tk = token.value.trim();
-    if (!v || !tk) { fail("Enter license key and token", "shake"); return; }
-    btn.disabled = true; btn.innerHTML = '<span class="spin"></span>Signing in';
-    api.post("/api/login", { license_key: v, token: tk }).then(function (r) {
-      btn.disabled = false; btn.textContent = "Sign in";
-      if (!r || r.detail || !r.valid) { fail((r && r.detail) || "Invalid", "shake"); return; }
-      if (r.session_id) store.set("vile_sid", r.session_id);
-      if (r.client_id != null) store.set("vile_cid", r.client_id);
-      if (r.session_token) store.set("vile_stok", r.session_token);
-      boot().then(openDash, openDash);
-    }).catch(function () {
-      btn.disabled = false; btn.textContent = "Sign in";
-      fail("Can\u2019t reach server", "shake");
+    const selectables = document.querySelectorAll('.selectable');
+    selectables.forEach(el => {
+      el.addEventListener('click', () => {
+        selectables.forEach(s => s.classList.remove('selected'));
+        el.classList.add('selected');
+        showPage(el.dataset.select);
+      });
     });
-  });
 
-  function renderLic(exp) {
-    var el = $("lic");
-    if (!exp || exp === "never") { el.textContent = ""; return; }
-    var left = new Date(exp).getTime() - Date.now();
-    if (isNaN(left) || left <= 0) { el.textContent = "expired"; return; }
-    var d = Math.floor(left / 864e5), h = Math.floor((left % 864e5) / 36e5);
-    el.textContent = d + "d " + h + "h left";
-  }
-
-  function boot() {
-    return Promise.all([
-      api.get("/api/me").catch(function () { return {}; }),
-      api.get("/api/config").catch(function () { return {}; })
-    ]).then(function (res) {
-      var me = res[0] || {};
-      if (me.authenticated) renderLic(me.expires_at);
-      if (me.client_id != null) store.set("vile_cid", me.client_id);
-      if (me.session_token) store.set("vile_stok", me.session_token);
-      var rc = res[1] && !res[1].detail ? res[1] : {};
-      if (rc && !rc.aimAssist && rc.camlock) rc.aimAssist = rc.camlock;
-      CONFIG = normalize(deepMerge(DEFAULTS, rc));
-      return !!me.authenticated;
+    document.querySelectorAll('.switch').forEach(sw => {
+      const flip = () => {
+        sw.classList.toggle('on');
+        sw.setAttribute('aria-checked', sw.classList.contains('on'));
+      };
+      sw.addEventListener('click', flip);
+      sw.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          flip();
+        }
+      });
     });
-  }
-  function openDash() {
-    stack.style.display = "none";
-    dEl.classList.add("on");
-    renderMain();
-    renderCfgs();
-  }
 
-  var ovEl = $("ov"), sheet = $("sheet");
-  function openM(h) { sheet.innerHTML = h; ovEl.classList.add("open"); }
-  function closeM() { ovEl.classList.remove("open"); }
-  ovEl.addEventListener("pointerdown", function (e) { if (e.target === ovEl) closeM(); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeM(); });
-  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+    document.querySelectorAll('.dropdown').forEach(dd => {
+      const toggle = dd.querySelector('.dropdown-toggle');
+      const valueEl = dd.querySelector('.dropdown-value');
+      const options = dd.querySelectorAll('.dropdown-option');
 
-  var ANIM_SETS = ["default", "zombie", "zombieclassic", "ninja", "robot", "levitation", "stylish", "cartoony", "superhero", "elder", "toy", "oldschool"];
-  var MODES = ["toggle", "hold", "always"];
-  var TARGETING = ["humanoid", "radius"];
-  var FOVMODES = ["2d", "3d"];
-  var POVS = ["firstperson", "thirdperson"];
-  var BODYPARTS = ["head", "uppertorso", "lowertorso", "leftarm", "rightarm", "leftleg", "rightleg"];
-  var NAMEPOS = ["top", "bottom"];
-  var FONTS = ["Bahnschrift", "Segoe UI", "Verdana", "Tahoma", "Trebuchet MS", "Consolas", "Arial", "Impact"];
+      toggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = dd.classList.contains('open');
+        document.querySelectorAll('.dropdown.open').forEach(d => d.classList.remove('open'));
+        if (!isOpen) dd.classList.add('open');
+      });
 
-  var DEFAULTS = {
-    triggerbot: { enabled: true, mode: "toggle", keybind: "f1", targeting: "humanoid", fov: 15.5, drawFov: true, fovMode: "2d", delayMs: 0, shotDelayMs: 80, burstDurationMs: 180, partRadius: 1.5, holdMs: 30, maxRange: 0, hitchance: 100 },
-    aimAssist: {
-      enabled: true, mode: "toggle", keybind: "q", smoothness: 18, acquireRadius: 160, stopRadius: 2, bodypart: "uppertorso", closestPoint: false, closestPointScale: 1, povEnabled: false, pov: "firstperson",
-      magnetic: { enabled: true, mode: "always", keybind: "x", strength: 20, fov: 15.5, drawFov: true, fovMode: "2d", povEnabled: false, pov: "firstperson" }
-    },
-    silentAim: {
-      enabled: true, mode: "always", keybind: "rbutton", fov: 15.5, drawFov: true, fovMode: "3d", clientBulletRedirection: false, maxRange: 0,
-      spreadScaleRevolver: 1, spreadScaleTacticalShotgun: 0.5385, spreadScaleDoubleBarrel: 0.70,
-      predictionX: 0, predictionY: 0, predictionZ: 0, hitchance: 100,
-      closestPoint: false, closestPointScale: 1, bodypart: "uppertorso"
-    },
-    animation: { enabled: true, idle: "zombie", run: "zombie", walk: "default", jump: "ninja", fall: "oldschool" },
-    walkSpeed: { enabled: true, speed: 120 },
-    visuals: { enabled: false, box: true, name: true, distance: true, namePos: "top", font: "Bahnschrift", fontSize: 13 }
-  };
+      options.forEach(opt => {
+        opt.addEventListener('click', (e) => {
+          e.stopPropagation();
+          options.forEach(o => o.classList.remove('selected'));
+          opt.classList.add('selected');
+          valueEl.textContent = opt.textContent;
+          dd.dataset.value = opt.dataset.value;
+          dd.classList.remove('open');
+        });
+      });
+    });
 
-  function clone(o) { return JSON.parse(JSON.stringify(o)); }
-  function deepMerge(a, b) {
-    var o = Array.isArray(a) ? a.slice() : Object.assign({}, a), k;
-    for (k in b) {
-      if (b[k] && typeof b[k] === "object" && !Array.isArray(b[k])) o[k] = deepMerge(o[k] || {}, b[k]);
-      else if (b[k] !== undefined) o[k] = b[k];
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.dropdown.open').forEach(d => d.classList.remove('open'));
+    });
+
+    document.querySelectorAll('.rect-slider').forEach(rs => {
+      const fill = rs.querySelector('.rect-slider-fill');
+      const valEl = rs.querySelector('.rect-slider-val');
+      const min = parseFloat(rs.dataset.min);
+      const max = parseFloat(rs.dataset.max);
+      let value = parseFloat(rs.dataset.value);
+
+      function render() {
+        const pct = ((value - min) / (max - min)) * 100;
+        fill.style.width = pct + '%';
+        valEl.textContent = Number.isInteger(value) ? value : value.toFixed(1);
+        rs.dataset.value = value;
+      }
+
+      function updateFromEvent(e) {
+        const rect = rs.getBoundingClientRect();
+        let pct = (e.clientX - rect.left) / rect.width;
+        pct = Math.max(0, Math.min(1, pct));
+        value = min + pct * (max - min);
+        if (max - min <= 10) value = Math.round(value * 100) / 100;
+        else if (max - min <= 100) value = Math.round(value * 2) / 2;
+        else value = Math.round(value);
+        render();
+      }
+
+      rs.addEventListener('mousedown', (e) => {
+        updateFromEvent(e);
+        function onMove(ev) { updateFromEvent(ev); }
+        function onUp() {
+          document.removeEventListener('mousemove', onMove);
+          document.removeEventListener('mouseup', onUp);
+        }
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+      });
+
+      render();
+    });
+
+    let activeKeybindBtn = null;
+    let listening = false;
+
+    function stopListening() {
+      listening = false;
+      if (activeKeybindBtn) activeKeybindBtn.classList.remove('listening');
+      document.removeEventListener('keydown', onKeybindKey);
+      document.removeEventListener('mousedown', onKeybindMouse, true);
     }
-    return o;
-  }
-  function normalize(c) {
-    function cl(v, a, b, d) { v = Number(v); return isNaN(v) ? d : Math.max(a, Math.min(b, v)); }
-    function kb(k, d) { return typeof k === "string" && k.trim() ? k.trim().toLowerCase() : d; }
-    function md(k, d) { return MODES.indexOf(k) >= 0 ? k : d; }
-    function an(k, d) { return ANIM_SETS.indexOf(k) >= 0 ? k : d; }
-    function bp(k, d) { return BODYPARTS.indexOf(k) >= 0 ? k : d; }
-    function tgt(k, d) { return TARGETING.indexOf(k) >= 0 ? k : d; }
-    function fv(k, d) { return FOVMODES.indexOf(k) >= 0 ? k : d; }
-    function pv(k, d) { return POVS.indexOf(k) >= 0 ? k : d; }
-    function np(k, d) { return NAMEPOS.indexOf(k) >= 0 ? k : d; }
-    function ft(k, d) { return FONTS.indexOf(k) >= 0 ? k : d; }
 
-    var tb = c.triggerbot = Object.assign({}, DEFAULTS.triggerbot, c.triggerbot || {});
-    tb.enabled = !!tb.enabled; tb.mode = md(tb.mode, "toggle"); tb.keybind = kb(tb.keybind, "f1");
-    tb.targeting = tgt(tb.targeting, "humanoid"); tb.fov = cl(tb.fov, 0.5, 200, 15.5);
-    tb.drawFov = !!tb.drawFov; tb.fovMode = fv(tb.fovMode, "2d");
-    tb.delayMs = cl(tb.delayMs, 0, 2000, 0); tb.shotDelayMs = cl(tb.shotDelayMs, 0, 5000, 80);
-    tb.burstDurationMs = cl(tb.burstDurationMs, 0, 5000, 180); tb.partRadius = cl(tb.partRadius, 0.1, 20, 1.5);
-    tb.holdMs = cl(tb.holdMs, 1, 1000, 30); tb.maxRange = cl(tb.maxRange, 0, 5000, 0); tb.hitchance = cl(tb.hitchance, 0, 100, 100);
-
-    var aa = c.aimAssist = Object.assign({}, DEFAULTS.aimAssist, c.aimAssist || c.camlock || {});
-    aa.magnetic = Object.assign({}, DEFAULTS.aimAssist.magnetic, aa.magnetic || {});
-    delete c.camlock;
-    aa.enabled = !!aa.enabled; aa.mode = md(aa.mode, "toggle"); aa.keybind = kb(aa.keybind, "q");
-    aa.smoothness = cl(aa.smoothness, 0, 100, 18); aa.acquireRadius = cl(aa.acquireRadius, 1, 1000, 160); aa.stopRadius = cl(aa.stopRadius, 0.1, 100, 2);
-    aa.bodypart = bp(aa.bodypart, "uppertorso"); aa.closestPoint = !!aa.closestPoint; aa.closestPointScale = cl(aa.closestPointScale, 0, 1, 1);
-    aa.povEnabled = !!aa.povEnabled; aa.pov = pv(aa.pov, "firstperson");
-    var mg = aa.magnetic;
-    mg.enabled = !!mg.enabled; mg.mode = md(mg.mode, "always"); mg.keybind = kb(mg.keybind, "x");
-    mg.strength = cl(mg.strength, 0, 100, 20); mg.fov = cl(mg.fov, 0.5, 200, 15.5);
-    mg.drawFov = !!mg.drawFov; mg.fovMode = fv(mg.fovMode, "2d");
-    mg.povEnabled = !!mg.povEnabled; mg.pov = pv(mg.pov, "firstperson");
-
-    var saIn = c.silentAim || {};
-    var sa = c.silentAim = Object.assign({}, DEFAULTS.silentAim, saIn);
-    sa.enabled = !!sa.enabled; sa.mode = md(sa.mode, "always"); sa.keybind = kb(sa.keybind, "rbutton");
-    sa.fov = cl(sa.fov, 0.5, 200, 15.5); sa.drawFov = !!sa.drawFov; sa.fovMode = fv(sa.fovMode, "3d");
-    sa.clientBulletRedirection = !!(saIn.clientBulletRedirection !== undefined ? saIn.clientBulletRedirection : saIn.deadAheadTracer); delete sa.deadAheadTracer; sa.maxRange = cl(sa.maxRange, 0, 5000, 0);
-    sa.spreadScaleRevolver = cl(sa.spreadScaleRevolver, 0, 5, 1); sa.spreadScaleTacticalShotgun = cl(sa.spreadScaleTacticalShotgun, 0, 5, 0.5385); sa.spreadScaleDoubleBarrel = cl(sa.spreadScaleDoubleBarrel, 0, 5, 0.7);
-    sa.predictionX = cl(sa.predictionX, -1, 1, 0); sa.predictionY = cl(sa.predictionY, -1, 1, 0); sa.predictionZ = cl(sa.predictionZ, -1, 1, 0);
-    sa.hitchance = cl(sa.hitchance, 0, 100, 100);
-    sa.closestPoint = !!sa.closestPoint; sa.closestPointScale = cl(sa.closestPointScale, 0, 1, 1);
-    sa.bodypart = bp(sa.bodypart, "uppertorso");
-
-    var an2 = c.animation = Object.assign({}, DEFAULTS.animation, c.animation || {});
-    an2.enabled = !!an2.enabled;
-    an2.idle = an(an2.idle, "zombie"); an2.run = an(an2.run, "zombie"); an2.walk = an(an2.walk, "default"); an2.jump = an(an2.jump, "ninja"); an2.fall = an(an2.fall, "oldschool");
-
-    var ws = c.walkSpeed = Object.assign({}, DEFAULTS.walkSpeed, c.walkSpeed || {});
-    ws.enabled = !!ws.enabled; ws.speed = cl(ws.speed, 1, 1000, 120);
-
-    var vi = c.visuals = Object.assign({}, DEFAULTS.visuals, c.visuals || {});
-    vi.enabled = !!vi.enabled; vi.box = !!vi.box; vi.name = !!vi.name; vi.distance = !!vi.distance;
-    vi.namePos = np(vi.namePos, "top"); vi.font = ft(vi.font, "Bahnschrift"); vi.fontSize = cl(vi.fontSize, 8, 28, 13);
-
-    return { triggerbot: tb, aimAssist: aa, silentAim: sa, animation: an2, walkSpeed: ws, visuals: vi };
-  }
-
-  var CONFIG = clone(DEFAULTS), saveT = null;
-  function save() {
-    clearTimeout(saveT);
-    saveT = setTimeout(function () { api.post("/api/config", normalize(CONFIG)).catch(function () {}); }, 400);
-  }
-  function getPath(o, p) { return p.split(".").reduce(function (a, k) { return a ? a[k] : undefined; }, o); }
-  function setPath(o, p, v) { var sp = p.split("."), c = o, i; for (i = 0; i < sp.length - 1; i++) { if (!c[sp[i]] || typeof c[sp[i]] !== "object") c[sp[i]] = {}; c = c[sp[i]]; } c[sp[sp.length - 1]] = v; }
-
-  var SECTIONS = {
-    triggerbot: [
-      ["General", [
-        ["triggerbot.enabled", "tg", "Enabled"],
-        ["triggerbot.keybind", "keymode", "Keybind", "triggerbot.mode", MODES],
-        ["triggerbot.targeting", "sel", "Targeting", TARGETING],
-        ["triggerbot.drawFov", "tg", "Show FOV"],
-        ["triggerbot.fov", "sl", "FOV", 0.5, 200, "studs"],
-        ["triggerbot.fovMode", "sel", "FOV mode", FOVMODES]
-      ], true],
-      ["Timing", [
-        ["triggerbot.delayMs", "sl", "Delay", 0, 2000, "ms"],
-        ["triggerbot.shotDelayMs", "sl", "Shot delay", 0, 5000, "ms"],
-        ["triggerbot.burstDurationMs", "sl", "Burst duration", 0, 5000, "ms"]
-      ]],
-      ["Shot", [
-        ["triggerbot.partRadius", "sl", "Part radius", 0.1, 20, ""],
-        ["triggerbot.holdMs", "sl", "Hold", 1, 1000, "ms"],
-        ["triggerbot.maxRange", "sl", "Max range (0 = off)", 0, 5000, ""],
-        ["triggerbot.hitchance", "sl", "Hitchance", 0, 100, "%"]
-      ]]
-    ],
-    aimAssist: [
-      ["General", [
-        ["aimAssist.enabled", "tg", "Enabled"],
-        ["aimAssist.keybind", "keymode", "Keybind", "aimAssist.mode", MODES],
-        ["aimAssist.bodypart", "sel", "Bodypart", BODYPARTS],
-        ["aimAssist.povEnabled", "tg", "POV only"],
-        ["aimAssist.pov", "sel", "POV", POVS]
-      ], true],
-      ["Aim", [
-        ["aimAssist.smoothness", "sl", "Smoothness", 0, 100, ""],
-        ["aimAssist.acquireRadius", "sl", "Acquire radius", 1, 1000, "px"],
-        ["aimAssist.stopRadius", "sl", "Stop radius", 0.1, 100, ""]
-      ]],
-      ["Closest point", [
-        ["aimAssist.closestPoint", "tg", "Closest point"],
-        ["aimAssist.closestPointScale", "sl", "Scale", 0, 1, ""]
-      ]],
-      ["Magnetic", [
-        ["aimAssist.magnetic.enabled", "tg", "Enabled"],
-        ["aimAssist.magnetic.keybind", "keymode", "Keybind", "aimAssist.magnetic.mode", MODES],
-        ["aimAssist.magnetic.strength", "sl", "Strength", 0, 100, "%"],
-        ["aimAssist.magnetic.fov", "sl", "FOV", 0.5, 200, "studs"],
-        ["aimAssist.magnetic.drawFov", "tg", "Show FOV"],
-        ["aimAssist.magnetic.fovMode", "sel", "FOV mode", FOVMODES],
-        ["aimAssist.magnetic.povEnabled", "tg", "POV only"],
-        ["aimAssist.magnetic.pov", "sel", "POV", POVS]
-      ], true]
-    ],
-    silentAim: [
-      ["General", [
-        ["silentAim.enabled", "tg", "Enabled"],
-        ["silentAim.keybind", "keymode", "Keybind", "silentAim.mode", MODES],
-        ["silentAim.bodypart", "sel", "Bodypart", BODYPARTS],
-        ["silentAim.drawFov", "tg", "Show FOV"],
-        ["silentAim.fov", "sl", "FOV", 0.5, 200, "studs"],
-        ["silentAim.fovMode", "sel", "FOV mode", FOVMODES],
-        ["silentAim.clientBulletRedirection", "tg", "Client bullet redirection"],
-        ["silentAim.maxRange", "sl", "Max range (0 = off)", 0, 5000, ""],
-        ["silentAim.hitchance", "sl", "Hitchance", 0, 100, "%"]
-      ], true],
-      ["Closest point", [
-        ["silentAim.closestPoint", "tg", "Closest point"],
-        ["silentAim.closestPointScale", "sl", "Scale", 0, 1, ""]
-      ]],
-      ["Prediction", [
-        ["silentAim.predictionX", "sl", "X", -1, 1, "s"],
-        ["silentAim.predictionY", "sl", "Y", -1, 1, "s"],
-        ["silentAim.predictionZ", "sl", "Z", -1, 1, "s"]
-      ]],
-      ["Spread", [
-        ["silentAim.spreadScaleRevolver", "sl", "Revolver", 0, 5, "x"],
-        ["silentAim.spreadScaleTacticalShotgun", "sl", "Tactical shotgun", 0, 5, "x"],
-        ["silentAim.spreadScaleDoubleBarrel", "sl", "Double barrel", 0, 5, "x"]
-      ], true]
-    ],
-    animation: [
-      ["Animations", [
-        ["animation.enabled", "tg", "Enabled"],
-        ["animation.idle", "sel", "Idle", ANIM_SETS],
-        ["animation.run", "sel", "Run", ANIM_SETS],
-        ["animation.walk", "sel", "Walk", ANIM_SETS],
-        ["animation.jump", "sel", "Jump", ANIM_SETS],
-        ["animation.fall", "sel", "Fall", ANIM_SETS]
-      ], true]
-    ],
-    walkSpeed: [
-      ["Walk speed", [
-        ["walkSpeed.enabled", "tg", "Enabled"],
-        ["walkSpeed.speed", "sl", "Speed", 1, 1000, ""]
-      ], true]
-    ],
-    visuals: [
-      ["Visuals", [
-        ["visuals.enabled", "tg", "Enabled"],
-        ["visuals.box", "tg", "Bounding box"],
-        ["visuals.name", "tg", "Name"],
-        ["visuals.distance", "tg", "Distance"],
-        ["visuals.namePos", "sel", "Name position", NAMEPOS],
-        ["visuals.font", "sel", "Font", FONTS],
-        ["visuals.fontSize", "sl", "Font size", 8, 28, "px"]
-      ], true]
-    ]
-  };
-  var SUBS = [
-    ["triggerbot", "Triggerbot"],
-    ["aimAssist", "Aim assist"],
-    ["silentAim", "Silent aim"],
-    ["visuals", "Visuals"],
-    ["animation", "Animations"],
-    ["walkSpeed", "Walk speed"]
-  ];
-  var msub = "triggerbot";
-
-  (function buildSeg() {
-    $("mseg").innerHTML = SUBS.map(function (s) { return '<button data-s="' + s[0] + '">' + esc(s[1]) + "</button>"; }).join("");
-  })();
-  $("mseg").addEventListener("click", function (e) { if (e.target.dataset.s) { msub = e.target.dataset.s; renderMain(); } });
-
-  var armed = null;
-  function disarm() {
-    if (armed) {
-      armed.input.classList.remove("arm");
-      armed.input.placeholder = "key";
-      armed = null;
+    function onKeybindKey(e) {
+      e.preventDefault();
+      if (e.key === 'Escape') { stopListening(); return; }
+      if (!activeKeybindBtn) return;
+      activeKeybindBtn.dataset.keybind = e.key.toLowerCase();
+      activeKeybindBtn.textContent = e.key === ' ' ? 'Space' : e.key.toUpperCase();
+      stopListening();
     }
-  }
-  document.addEventListener("keydown", function (e) {
-    if (!armed) return;
-    if (e.key === "Tab") return;
-    e.preventDefault();
-    var k = e.key === " " ? "space" : e.key.toLowerCase();
-    if (e.key === "Escape" || e.key === "Backspace") k = "";
-    setPath(CONFIG, armed.path, k);
-    armed.input.value = k;
-    save();
-    disarm();
-  });
-  document.addEventListener("mousedown", function (e) {
-    if (!armed) return;
-    if (e.target === armed.input) return;
-    var k = e.button === 2 ? "rbutton" : e.button === 1 ? "mbutton" : "lbutton";
-    e.preventDefault();
-    setPath(CONFIG, armed.path, k);
-    armed.input.value = k;
-    save();
-    disarm();
-  });
-  document.addEventListener("contextmenu", function (e) { if (armed) e.preventDefault(); });
 
-  dEl.addEventListener("pointerdown", function (e) {
-    if (armed && e.target !== armed.input) disarm();
-  });
-
-  function captureKey(input, path, allowMouse) {
-    input.readOnly = true;
-    input.addEventListener("click", function (e) {
+    function onKeybindMouse(e) {
+      if (!activeKeybindBtn) return;
+      if (e.target === activeKeybindBtn) return;
+      e.preventDefault();
       e.stopPropagation();
-      if (armed && armed.input === input) { disarm(); return; }
-      disarm();
-      armed = { input: input, path: path };
-      input.classList.add("arm");
-      input.placeholder = "press a key";
-      input.value = "";
-      input.blur();
-    });
-  }
-
-  function mrow(it) {
-    var path = it[0], type = it[1], lbl = it[2], a = it.slice(3), val = getPath(CONFIG, path), r = document.createElement("div"), inp, fmt;
-    r.className = "it";
-    if (type === "tg") {
-      r.classList.add("t");
-      r.innerHTML = "<span>" + esc(lbl) + '</span><div class="tg' + (val ? " on" : "") + '"></div>';
-      r.onclick = function () { var v = !getPath(CONFIG, path); setPath(CONFIG, path, v); r.lastChild.classList.toggle("on", v); save(); };
-    } else if (type === "sl") {
-      r.innerHTML = "<span>" + esc(lbl) + '</span><input class="num-in" inputmode="decimal" autocomplete="off">';
-      inp = r.lastChild;
-      fmt = function () { inp.value = getPath(CONFIG, path) + (a[2] ? " " + a[2] : ""); }; fmt();
-      inp.onfocus = function () { inp.value = getPath(CONFIG, path); inp.select(); };
-      inp.onblur = function () {
-        var n = parseFloat(inp.value);
-        if (!isNaN(n)) { n = Math.max(a[0], Math.min(a[1], n)); setPath(CONFIG, path, n); save(); }
-        fmt();
-      };
-      inp.onkeydown = function (e) { if (e.key === "Enter") inp.blur(); };
-    } else if (type === "keymode") {
-      var mpath = a[0], mopts = a[1] || MODES, mval = getPath(CONFIG, mpath) || mopts[0];
-      var box = document.createElement("div"); box.className = "kmw";
-      var ki = document.createElement("input"); ki.className = "num-in"; ki.placeholder = "key"; ki.maxLength = 24; ki.spellcheck = false; ki.autocomplete = "off"; ki.value = val || "";
-      captureKey(ki, path, true);
-      var dd = document.createElement("div"); dd.className = "dd";
-      dd.innerHTML = '<button class="sel" type="button"><span>' + esc(mval) + '</span><i></i></button><div class="dm">' +
-        mopts.map(function (o) { return '<div class="do' + (o === mval ? " on" : "") + '">' + esc(o) + "</div>"; }).join("") + "</div>";
-      var bt = dd.firstChild, md = dd.lastChild;
-      bt.onclick = function (e) { e.stopPropagation(); var w = dd.classList.contains("open"); closeDD(); if (!w) dd.classList.add("open"); };
-      md.onclick = function (e) {
-        var o = e.target.closest(".do"); if (!o) return;
-        setPath(CONFIG, mpath, o.textContent); bt.firstChild.textContent = o.textContent; save();
-        [].forEach.call(md.children, function (x) { x.classList.toggle("on", x === o); }); dd.classList.remove("open");
-      };
-      r.innerHTML = "<span>" + esc(lbl) + "</span>";
-      box.appendChild(ki); box.appendChild(dd); r.appendChild(box);
-    } else if (type === "sel") {
-      r.innerHTML = "<span>" + esc(lbl) + '</span><div class="dd"><button class="sel" type="button"><span>' + esc(val) + '</span><i></i></button><div class="dm">' +
-        a[0].map(function (o) { return '<div class="do' + (o === val ? " on" : "") + '">' + esc(o) + "</div>"; }).join("") + "</div></div>";
-      var dd2 = r.lastChild, bt2 = dd2.firstChild, m2 = dd2.lastChild;
-      bt2.onclick = function (e) { e.stopPropagation(); var w = dd2.classList.contains("open"); closeDD(); if (!w) dd2.classList.add("open"); };
-      m2.onclick = function (e) {
-        var o = e.target.closest(".do"); if (!o) return;
-        setPath(CONFIG, path, o.textContent); bt2.firstChild.textContent = o.textContent; save();
-        [].forEach.call(m2.children, function (x) { x.classList.toggle("on", x === o); }); dd2.classList.remove("open");
-      };
+      if (e.button === 0) { activeKeybindBtn.dataset.keybind = 'lbutton'; activeKeybindBtn.textContent = 'LButton'; }
+      else if (e.button === 1) { activeKeybindBtn.dataset.keybind = 'mbutton'; activeKeybindBtn.textContent = 'MButton'; }
+      else if (e.button === 2) { activeKeybindBtn.dataset.keybind = 'rbutton'; activeKeybindBtn.textContent = 'RButton'; }
+      stopListening();
     }
-    return r;
-  }
-  function closeDD() { [].forEach.call(dEl.querySelectorAll(".dd.open"), function (d) { d.classList.remove("open"); }); }
-  dEl.addEventListener("pointerdown", function (e) { if (!e.target.closest(".dd")) closeDD(); });
 
-  function renderMain() {
-    disarm();
-    [].forEach.call($("mseg").children, function (b) { b.classList.toggle("on", b.dataset.s === msub); });
-    var body = $("mbody"); body.innerHTML = "";
-    (SECTIONS[msub] || []).forEach(function (sec) {
-      var box = document.createElement("div");
-      box.className = "gb" + (sec[2] ? " full" : "");
-      box.innerHTML = "<label>" + esc(sec[0]) + "</label>";
-      sec[1].forEach(function (it) { box.appendChild(mrow(it)); });
-      body.appendChild(box);
+    document.querySelectorAll('.keybind-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (listening && activeKeybindBtn === btn) {
+          stopListening();
+          return;
+        }
+        stopListening();
+        activeKeybindBtn = btn;
+        listening = true;
+        btn.classList.add('listening');
+        btn.textContent = '...';
+        document.addEventListener('keydown', onKeybindKey);
+        document.addEventListener('mousedown', onKeybindMouse, true);
+      });
     });
-  }
 
-  $("dtabs").addEventListener("click", function (e) {
-    var t = e.target.dataset && e.target.dataset.t; if (!t) return;
-    [].forEach.call($("dtabs").querySelectorAll("button"), function (b) { b.classList.toggle("on", b === e.target); });
-    [].forEach.call(dEl.querySelectorAll(".dpage"), function (p) { p.classList.toggle("on", p.id === "t-" + t); });
-  });
+    const openPopup = document.getElementById('openPopup');
+    const modalBackdrop = document.getElementById('modalBackdrop');
 
-  function renderCfgs() {
-    var box = $("cfgs");
-    box.innerHTML = '<div class="empty" style="grid-column:1/-1;text-align:center;padding:40px 0;filter:grayscale(1);">under dev</div>';
-    box.querySelector(".empty").addEventListener("click", function () {
-      dtoast("Configs are under development");
+    openPopup.addEventListener('click', () => {
+      modalBackdrop.classList.add('open');
     });
-  }
 
-  stack.style.visibility = "hidden";
-  api.get("/api/me").then(function (me) {
-    if (!me || !me.authenticated) { stack.style.visibility = ""; return; }
-    if (me.client_id != null) store.set("vile_cid", me.client_id);
-    if (me.session_token) store.set("vile_stok", me.session_token);
-    return boot().then(openDash, openDash);
-  }).catch(function () { stack.style.visibility = ""; });
-})();
-</script>
+    modalBackdrop.addEventListener('click', (e) => {
+      if (e.target === modalBackdrop) {
+        modalBackdrop.classList.remove('open');
+      }
+    });
+
+    const copyIcon = document.getElementById('copyIcon');
+    const PASSWORD = 'macheteKtillmybonesdecay';
+
+    copyIcon.addEventListener('click', (e) => {
+      e.stopPropagation();
+      navigator.clipboard.writeText(PASSWORD).then(() => {
+        copyIcon.style.filter = 'brightness(0) saturate(100%) invert(54%) sepia(90%) saturate(1100%) hue-rotate(255deg) brightness(90%) contrast(101%)';
+        setTimeout(() => { copyIcon.style.filter = ''; }, 600);
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        modalBackdrop.classList.remove('open');
+      }
+    });
+
+    const loginEl = document.getElementById('login');
+    const loginUser = document.getElementById('username');
+    const loginPass = document.getElementById('password');
+    const loginBtn = document.getElementById('loginBtn');
+    const loginErr = document.getElementById('loginErr');
+
+    ['contextmenu', 'copy', 'cut', 'paste', 'selectstart', 'dragstart'].forEach((evt) => {
+      loginEl.addEventListener(evt, (e) => e.preventDefault(), true);
+    });
+
+    const advColors = {
+      '1': '#c4b5fd',
+      '2': '#a78bfa',
+      '3': '#8b5cf6',
+      '4': '#7c3aed',
+      '5': '#6d28d9',
+      '6': '#5b21b6',
+      '7': '#9d7bff',
+      '8': '#c026d3',
+      '9': '#b088f9',
+      '0': '#4c1d95'
+    };
+
+    document.documentElement.style.setProperty('--adv-color', advColors['6']);
+
+    document.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      if (advColors[k] && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        document.documentElement.style.setProperty('--adv-color', advColors[k]);
+      }
+    }, true);
+
+    document.addEventListener('mousedown', (e) => {
+      if (e.button !== 0 || e.clientY > 64) return;
+      if (!loginEl || document.body.classList.contains('authed')) return;
+      if (e.target.closest && e.target.closest('input,button')) return;
+      document.documentElement.classList.add('dragging');
+    });
+
+    document.addEventListener('mouseup', () => {
+      document.documentElement.classList.remove('dragging');
+    });
+
+    window.addEventListener('blur', () => {
+      document.documentElement.classList.remove('dragging');
+    });
+
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.addEventListener('message', (e) => {
+        if (e.data === 'dragend') document.documentElement.classList.remove('dragging');
+      });
+    }
+
+    function setAuthed(on) {
+      document.body.classList.toggle('authed', on);
+      if (on) document.documentElement.classList.remove('dragging');
+    }
+
+    function loginRequest(username, password) {
+      return fetch('/api/login', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      }).then((r) => r.json().then((d) => ({ ok: r.ok, d })));
+    }
+
+    function loadSavedLogin() {
+      try {
+        return JSON.parse(localStorage.getItem('vile_login') || 'null');
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveLogin(username, password) {
+      try {
+        localStorage.setItem('vile_login', JSON.stringify({ username, password }));
+      } catch (e) {}
+    }
+
+    async function initLogin() {
+      try {
+        const me = await (await fetch('/api/me', { credentials: 'include' })).json();
+        if (me && me.authenticated) {
+          setAuthed(true);
+          return;
+        }
+      } catch (e) {}
+      const saved = loadSavedLogin();
+      if (saved && saved.username && saved.password) {
+        loginUser.value = saved.username;
+        loginPass.value = saved.password;
+        try {
+          const res = await loginRequest(saved.username, saved.password);
+          if (res.ok && res.d && res.d.valid) {
+            setAuthed(true);
+            return;
+          }
+          if (res.d && res.d.detail) loginErr.textContent = res.d.detail;
+        } catch (e) {}
+      }
+    }
+
+    async function submitLogin() {
+      const username = loginUser.value.trim();
+      const password = loginPass.value;
+      if (!username || !password) {
+        loginErr.textContent = 'Enter your username and password';
+        return;
+      }
+      loginErr.textContent = '';
+      loginBtn.disabled = true;
+      try {
+        const res = await loginRequest(username, password);
+        if (res.ok && res.d && res.d.valid) {
+          saveLogin(username, password);
+          setAuthed(true);
+        } else {
+          loginErr.textContent = (res.d && res.d.detail) ? res.d.detail : 'Invalid username or password';
+        }
+      } catch (e) {
+        loginErr.textContent = 'Connection failed';
+      }
+      loginBtn.disabled = false;
+    }
+
+    loginBtn.addEventListener('click', submitLogin);
+
+    [loginUser, loginPass].forEach((field) => {
+      field.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submitLogin();
+      });
+    });
+
+    initLogin();
+  </script>
 </body>
 </html>
