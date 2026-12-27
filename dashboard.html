@@ -28,6 +28,7 @@
       display: flex;
       overflow: visible;
       z-index: 1;
+      transition: opacity 0.34s ease, visibility 0s linear 0s;
     }
 
 
@@ -447,6 +448,29 @@
 
     .password-field:hover .copy-icon { opacity: 0.85; pointer-events: auto; }
     .copy-icon:hover { opacity: 1; transform: scale(1.08); }
+
+    .popup-keybind-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .popup-keybind-label {
+      font-size: 11px;
+      font-weight: 400;
+      color: rgba(140, 146, 150, 0.65);
+      letter-spacing: 0.3px;
+    }
+
+    .popup .keybind-btn {
+      min-width: 54px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
 
 
     .right-content {
@@ -961,10 +985,21 @@
       -webkit-user-select: none;
       user-select: none;
       -webkit-user-drag: none;
+      transition: opacity 0.26s ease, visibility 0s linear 0s;
     }
 
-    body.authed .login { display: none; }
-    body:not(.authed) .ui-shell { display: none; }
+    body.authed .login {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.24s ease, visibility 0s linear 0.24s;
+    }
+    body:not(.authed) .ui-shell {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+    }
 
     .login .stripe {
       height: 100%;
@@ -2235,6 +2270,11 @@
           <img class="copy-icon" id="copyIcon" src="https://img.icons8.com/?size=100&id=86206&format=png&color=000000" alt="copy">
         </div>
       </div>
+
+      <div class="popup-keybind-row">
+        <span class="popup-keybind-label">Menu keybind</span>
+        <button class="keybind-btn popup-keybind" type="button" data-keybind-btn="menu">V</button>
+      </div>
     </div>
   </div>
 
@@ -2400,6 +2440,11 @@
         if (!path) return;
         applyPageConfig(page, branchOf(config, path));
       });
+      const menuKb = document.querySelector('.popup-keybind');
+      if (menuKb && config && config.ui && typeof config.ui.menuKeybind === 'string' && config.ui.menuKeybind) {
+        menuKb.dataset.keybind = config.ui.menuKeybind;
+        menuKb.textContent = keyLabel(config.ui.menuKeybind);
+      }
     }
 
     let pushing = false;
@@ -2417,6 +2462,11 @@
         if (!path) return;
         setBranch(config, path, collectPage(page));
       });
+      const menuKb = document.querySelector('.popup-keybind');
+      if (menuKb && menuKb.dataset.keybind) {
+        if (!config.ui || typeof config.ui !== 'object') config.ui = {};
+        config.ui.menuKeybind = menuKb.dataset.keybind;
+      }
       fetch('/api/config', {
         method: 'POST',
         credentials: 'include',
@@ -2718,7 +2768,7 @@
       activeKeybindBtn.dataset.keybind = e.key.toLowerCase();
       activeKeybindBtn.textContent = e.key === ' ' ? 'Space' : e.key.toUpperCase();
       stopListening();
-      if (activeKeybindBtn.closest('.config-page')) saveNow();
+      saveNow();
     }
 
     function onKeybindMouse(e) {
@@ -2729,9 +2779,8 @@
       if (e.button === 0) { activeKeybindBtn.dataset.keybind = 'lbutton'; activeKeybindBtn.textContent = 'LButton'; }
       else if (e.button === 1) { activeKeybindBtn.dataset.keybind = 'mbutton'; activeKeybindBtn.textContent = 'MButton'; }
       else if (e.button === 2) { activeKeybindBtn.dataset.keybind = 'rbutton'; activeKeybindBtn.textContent = 'RButton'; }
-      const changed = activeKeybindBtn;
       stopListening();
-      if (changed.closest('.config-page')) saveNow();
+      saveNow();
     }
 
     document.querySelectorAll('.keybind-btn').forEach(btn => {
