@@ -508,6 +508,11 @@
       overflow: visible;
     }
 
+    .groupbox-block:has(.dropdown.open) {
+      position: relative;
+      z-index: 50;
+    }
+
     .groupbox-title {
       font-size: calc(9.5px * var(--gb-scale));
       font-weight: 500;
@@ -1179,14 +1184,15 @@
                   <div class="groupbox-row">
                     <span class="row-label">FOV Mode</span>
                     <div class="row-controls">
-                      <div class="dropdown" data-field="fovMode" data-value="3d">
+                      <div class="dropdown" data-field="fovMode" data-value="2d">
                         <button class="dropdown-toggle" type="button">
-                          <span class="dropdown-value">3D</span>
+                          <span class="dropdown-value">2D</span>
                           <span class="dropdown-arrow"></span>
                         </button>
                         <div class="dropdown-menu">
-                          <div class="dropdown-option selected" data-value="3d">3D</div>
-                          <div class="dropdown-option" data-value="2d">2D</div>
+                          <div class="dropdown-option" data-value="fov">FOV</div>
+                          <div class="dropdown-option selected" data-value="2d">2D</div>
+                          <div class="dropdown-option" data-value="3d">3D</div>
                         </div>
                       </div>
                     </div>
@@ -1494,14 +1500,15 @@
                   <div class="groupbox-row">
                     <span class="row-label">FOV Mode</span>
                     <div class="row-controls">
-                      <div class="dropdown" data-field="fovMode" data-value="2d">
+                      <div class="dropdown" data-field="fovMode" data-value="fov">
                         <button class="dropdown-toggle" type="button">
-                          <span class="dropdown-value">2D</span>
+                          <span class="dropdown-value">FOV</span>
                           <span class="dropdown-arrow"></span>
                         </button>
                         <div class="dropdown-menu">
+                          <div class="dropdown-option selected" data-value="fov">FOV</div>
+                          <div class="dropdown-option" data-value="2d">2D</div>
                           <div class="dropdown-option" data-value="3d">3D</div>
-                          <div class="dropdown-option selected" data-value="2d">2D</div>
                         </div>
                       </div>
                     </div>
@@ -1632,14 +1639,15 @@
                   <div class="groupbox-row">
                     <span class="row-label">FOV Mode</span>
                     <div class="row-controls">
-                      <div class="dropdown" data-field="fovMode" data-value="2d">
+                      <div class="dropdown" data-field="fovMode" data-value="fov">
                         <button class="dropdown-toggle" type="button">
-                          <span class="dropdown-value">2D</span>
+                          <span class="dropdown-value">FOV</span>
                           <span class="dropdown-arrow"></span>
                         </button>
                         <div class="dropdown-menu">
+                          <div class="dropdown-option selected" data-value="fov">FOV</div>
+                          <div class="dropdown-option" data-value="2d">2D</div>
                           <div class="dropdown-option" data-value="3d">3D</div>
-                          <div class="dropdown-option selected" data-value="2d">2D</div>
                         </div>
                       </div>
                     </div>
