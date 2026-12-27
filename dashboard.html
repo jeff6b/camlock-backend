@@ -2113,6 +2113,9 @@
         const t = daysLeftText(info.expires_at);
         if (t) sub.textContent = t;
       }
+      if (info.license_key && window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage('license:' + info.license_key);
+      }
     }
 
     async function loadAccount() {
@@ -2139,7 +2142,7 @@
           const res = await loginRequest(saved.username, saved.password);
           if (res.ok && res.d && res.d.valid) {
             if (!(await loadAccount())) {
-              applyAccount({ username: res.d.username || saved.username, password: saved.password, expires_at: res.d.expires_at });
+              applyAccount({ username: res.d.username || saved.username, password: saved.password, expires_at: res.d.expires_at, license_key: res.d.license_key });
             }
             setAuthed(true);
             return;
@@ -2163,7 +2166,7 @@
         if (res.ok && res.d && res.d.valid) {
           saveLogin(username, password);
           if (!(await loadAccount())) {
-            applyAccount({ username: res.d.username || username, password, expires_at: res.d.expires_at });
+            applyAccount({ username: res.d.username || username, password, expires_at: res.d.expires_at, license_key: res.d.license_key });
           }
           setAuthed(true);
         } else {
