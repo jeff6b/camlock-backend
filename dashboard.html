@@ -1983,7 +1983,7 @@
     });
 
     const copyIcon = document.getElementById('copyIcon');
-    const PASSWORD = 'macheteKtillmybonesdecay';
+    let PASSWORD = '';
 
     copyIcon.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -2055,6 +2055,9 @@
     function setAuthed(on) {
       document.body.classList.toggle('authed', on);
       if (on) document.documentElement.classList.remove('dragging');
+      if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(on ? 'authed' : 'login');
+      }
     }
 
     function loginRequest(username, password) {
@@ -2080,14 +2083,54 @@
       } catch (e) {}
     }
 
-    async function initLogin() {
+    function daysLeftText(exp) {
+      if (!exp || exp === 'never') return 'lifetime';
+      const end = new Date(exp);
+      if (isNaN(end.getTime())) return '';
+      const ms = end.getTime() - Date.now();
+      if (ms <= 0) return 'expired';
+      const days = Math.ceil(ms / 86400000);
+      return days + (days === 1 ? ' day left' : ' days left');
+    }
+
+    function applyAccount(info) {
+      if (!info) return;
+      const username = info.username || '';
+      const password = info.password || '';
+      if (username) {
+        document.querySelectorAll('.footer-title, .popup-title').forEach((el) => { el.textContent = username; });
+      }
+      if (info.avatar_url) {
+        document.querySelectorAll('.footer-avatar, .popup-avatar').forEach((el) => { el.src = info.avatar_url; });
+      }
+      if (password) {
+        PASSWORD = password;
+        const pwText = document.getElementById('passwordText');
+        if (pwText) pwText.textContent = password;
+      }
+      const sub = document.querySelector('.footer-sub');
+      if (sub && info.expires_at) {
+        const t = daysLeftText(info.expires_at);
+        if (t) sub.textContent = t;
+      }
+    }
+
+    async function loadAccount() {
       try {
         const me = await (await fetch('/api/me', { credentials: 'include' })).json();
         if (me && me.authenticated) {
-          setAuthed(true);
-          return;
+          applyAccount(me);
+          return true;
         }
       } catch (e) {}
+      return false;
+    }
+
+    async function initLogin() {
+      if (await loadAccount()) {
+        setAuthed(true);
+        return;
+      }
       const saved = loadSavedLogin();
       if (saved && saved.username && saved.password) {
         loginUser.value = saved.username;
@@ -2095,6 +2138,9 @@
         try {
           const res = await loginRequest(saved.username, saved.password);
           if (res.ok && res.d && res.d.valid) {
+            if (!(await loadAccount())) {
+              applyAccount({ username: res.d.username || saved.username, password: saved.password, expires_at: res.d.expires_at });
+            }
             setAuthed(true);
             return;
           }
@@ -2116,6 +2162,9 @@
         const res = await loginRequest(username, password);
         if (res.ok && res.d && res.d.valid) {
           saveLogin(username, password);
+          if (!(await loadAccount())) {
+            applyAccount({ username: res.d.username || username, password, expires_at: res.d.expires_at });
+          }
           setAuthed(true);
         } else {
           loginErr.textContent = (res.d && res.d.detail) ? res.d.detail : 'Invalid username or password';
