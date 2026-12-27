@@ -154,7 +154,17 @@ def init_db():
             username TEXT PRIMARY KEY,
             password_hash TEXT NOT NULL,
             license_key TEXT,
-            created_at TEXT NOT NULL)""")
+            created_at TEXT NOT NULL,
+            discord_id TEXT,
+            avatar_url TEXT,
+            password_plain TEXT)""")
+        cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT")
+        cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS license_key TEXT")
+        cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS created_at TEXT")
+        cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS discord_id TEXT")
+        cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT")
+        cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS password_plain TEXT")
+        cur.execute("CREATE UNIQUE INDEX IF NOT EXISTS users_username_key ON users (username)")
         cur.execute("""CREATE TABLE IF NOT EXISTS community_configs (
             id SERIAL PRIMARY KEY,
             author TEXT NOT NULL,
@@ -222,6 +232,8 @@ class _BotCreateUserReq(BaseModel):
     username: str
     password: str
     license_key: Optional[str] = None
+    discord_id: Optional[str] = None
+    avatar_url: Optional[str] = None
 
 
 # ---------------------------------------------------------------------------
@@ -354,7 +366,7 @@ async def login(request: Request, data: LicenseLogin):
             if not lrow:
                 db.close()
                 raise HTTPException(status_code=401, detail="License no longer exists")
-            bound_hwid, hwid_resets, active, exp = lrow
+            hwid_resets, active, exp = lrow
             if not active:
                 db.close()
                 raise HTTPException(status_code=403, detail="License inactive")
@@ -362,18 +374,8 @@ async def login(request: Request, data: LicenseLogin):
                 db.close()
                 raise HTTPException(status_code=403, detail="License expired")
 
-            if not bound_hwid:
-                cur.execute("UPDATE licenses SET hwid=%s, last_login=%s WHERE license_key=%s",
-                            (fp, _now(), lic_key))
-            elif bound_hwid != fp:
-                db.close()
-                raise HTTPException(
-                    status_code=403,
-                    detail="This license is locked to another browser. Ask admin to reset HWID."
-                )
-            else:
-                cur.execute("UPDATE licenses SET last_login=%s WHERE license_key=%s",
-                            (_now(), lic_key))
+            cur.execute("UPDATE licenses SET last_login=%s WHERE license_key=%s",
+                        (_now(), lic_key))
 
             return _finish_login(db, cur, request, lic_key, fp, exp, hwid_resets,
                                  {"username": username})
@@ -423,18 +425,8 @@ async def login(request: Request, data: LicenseLogin):
             db.close()
             raise HTTPException(status_code=403, detail="Token does not belong to this license")
 
-        if not bound_hwid:
-            cur.execute("UPDATE licenses SET hwid=%s, last_login=%s WHERE license_key=%s",
-                        (fp, _now(), lic_key))
-        elif bound_hwid != fp:
-            db.close()
-            raise HTTPException(
-                status_code=403,
-                detail="This license is locked to another browser. Ask admin to reset HWID."
-            )
-        else:
-            cur.execute("UPDATE licenses SET last_login=%s WHERE license_key=%s",
-                        (_now(), lic_key))
+        cur.execute("UPDATE licenses SET last_login=%s WHERE license_key=%s",
+                    (_now(), lic_key))
 
         cur.execute("SELECT username FROM users WHERE license_key=%s LIMIT 1", (lic_key,))
         urow = cur.fetchone()
@@ -461,19 +453,32 @@ async def get_current_user(request: Request):
             db.close()
             return {"authenticated": False}
         cur.execute(
-            "SELECT license_key, hwid, hwid_resets, active, expires_at, created_at FROM licenses WHERE license_key=%s",
+            "SELECT license_key, hwid, hwid_resets, active, expires_at, created_at, discord_id FROM licenses WHERE license_key=%s",
             (lic_key,),
         )
         row = cur.fetchone()
-        cur.execute("SELECT username FROM users WHERE license_key=%s LIMIT 1", (lic_key,))
+        cur.execute(
+            "SELECT username, password_plain, avatar_url, discord_id FROM users WHERE license_key=%s LIMIT 1",
+            (lic_key,),
+        )
         urow = cur.fetchone()
         db.close()
         if not row:
             return {"authenticated": False}
-        lic_key, hwid, resets, active, exp, created = row
+        lic_key, hwid, resets, active, exp, created, lic_discord = row
+        discord_id = (urow[3] if urow and urow[3] else None) or lic_discord
+        avatar_url = urow[2] if urow else None
+        if not avatar_url and discord_id:
+            try:
+                avatar_url = f"https://cdn.discordapp.com/embed/avatars/{(int(discord_id) >> 22) % 6}.png"
+            except Exception:
+                avatar_url = None
         return {
             "authenticated": True,
             "username": urow[0] if urow else None,
+            "password": urow[1] if urow else None,
+            "avatar_url": avatar_url,
+            "discord_id": discord_id,
             "license_key": lic_key,
             "hwid": hwid,
             "hwid_resets": resets or 0,
@@ -1081,12 +1086,16 @@ async def bot_create_user(request: Request, data: _BotCreateUserReq):
                 db.close()
                 raise HTTPException(status_code=404, detail="License not found")
         cur.execute(
-            """INSERT INTO users (username, password_hash, license_key, created_at)
-               VALUES (%s, %s, %s, %s)
+            """INSERT INTO users (username, password_hash, license_key, created_at, discord_id, avatar_url, password_plain)
+               VALUES (%s, %s, %s, %s, %s, %s, %s)
                ON CONFLICT (username) DO UPDATE
                  SET password_hash = EXCLUDED.password_hash,
-                     license_key = EXCLUDED.license_key""",
-            (username, _hash_password(password), lic_key, _now()),
+                     license_key = EXCLUDED.license_key,
+                     password_plain = EXCLUDED.password_plain,
+                     discord_id = COALESCE(EXCLUDED.discord_id, users.discord_id),
+                     avatar_url = COALESCE(EXCLUDED.avatar_url, users.avatar_url)""",
+            (username, _hash_password(password), lic_key, _now(),
+             data.discord_id, data.avatar_url, password),
         )
         db.commit()
         db.close()
