@@ -1061,9 +1061,9 @@
         </div>
 
         <div class="submenu" id="playersSubmenu">
-          <div class="submenu-row selectable" data-select="bboxes">
-            <img class="sub-icon" src="https://img.icons8.com/?size=100&id=25965&format=png&color=000000" alt="bounding box icon">
-            <span class="sub-label">Bounding Boxes</span>
+          <div class="submenu-row selectable" data-select="esp">
+            <img class="sub-icon" src="https://img.icons8.com/?size=100&id=25965&format=png&color=000000" alt="esp icon">
+            <span class="sub-label">ESP</span>
           </div>
           <div class="submenu-row selectable" data-select="indicator">
             <img class="sub-icon" src="https://img.icons8.com/?size=100&id=IOdrUofMto8h&format=png&color=000000" alt="indicator icon">
@@ -1783,6 +1783,71 @@
           </div>
         </div>
 
+        <div class="config-page" data-page="esp">
+          <div class="groupboxes-grid">
+            <div class="groupbox-col">
+              <div class="groupbox-block">
+                <div class="groupbox-title">Name</div>
+                <div class="groupbox">
+                  <div class="groupbox-row">
+                    <span class="row-label">Enabled</span>
+                    <div class="row-controls">
+                      <div class="switch" data-field="enabled" role="switch" aria-checked="false" tabindex="0"></div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Name Position</span>
+                    <div class="row-controls">
+                      <div class="dropdown" data-field="namePos" data-value="top">
+                        <button class="dropdown-toggle" type="button">
+                          <span class="dropdown-value">Top</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                          <div class="dropdown-option selected" data-value="top">Top</div>
+                          <div class="dropdown-option" data-value="bottom">Bottom</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Font</span>
+                    <div class="row-controls">
+                      <div class="dropdown" data-field="font" data-value="Bahnschrift">
+                        <button class="dropdown-toggle" type="button">
+                          <span class="dropdown-value">Bahnschrift</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                          <div class="dropdown-option selected" data-value="Bahnschrift">Bahnschrift</div>
+                          <div class="dropdown-option" data-value="Segoe UI">Segoe UI</div>
+                          <div class="dropdown-option" data-value="Arial">Arial</div>
+                          <div class="dropdown-option" data-value="Impact">Impact</div>
+                          <div class="dropdown-option" data-value="Consolas">Consolas</div>
+                          <div class="dropdown-option" data-value="Verdana">Verdana</div>
+                          <div class="dropdown-option" data-value="Tahoma">Tahoma</div>
+                          <div class="dropdown-option" data-value="Trebuchet MS">Trebuchet MS</div>
+                          <div class="dropdown-option" data-value="Georgia">Georgia</div>
+                          <div class="dropdown-option" data-value="Courier New">Courier New</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Font Size</span>
+                    <div class="row-controls">
+                      <div class="rect-slider" data-field="fontSize" data-min="8" data-max="28" data-value="13">
+                        <div class="rect-slider-fill" style="width: 25%"></div>
+                        <span class="rect-slider-val">13</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
   </div>
@@ -1807,13 +1872,19 @@
   <script>
     const legitToggle = document.getElementById('legitToggle');
     const legitSubmenu = document.getElementById('legitSubmenu');
-    legitToggle.addEventListener('click', () => legitSubmenu.classList.toggle('open'));
-
     const playersToggle = document.getElementById('playersToggle');
     const playersSubmenu = document.getElementById('playersSubmenu');
-    playersToggle.addEventListener('click', () => playersSubmenu.classList.toggle('open'));
 
-    const pagesWithConfig = new Set(['silent', 'aimassist', 'triggerbot', 'magnetic', 'animations']);
+    function toggleSubmenu(submenu) {
+      const wasOpen = submenu.classList.contains('open');
+      document.querySelectorAll('.submenu.open').forEach(s => s.classList.remove('open'));
+      if (!wasOpen) submenu.classList.add('open');
+    }
+
+    legitToggle.addEventListener('click', () => toggleSubmenu(legitSubmenu));
+    playersToggle.addEventListener('click', () => toggleSubmenu(playersSubmenu));
+
+    const pagesWithConfig = new Set(['silent', 'aimassist', 'triggerbot', 'magnetic', 'animations', 'esp']);
     const rightContent = document.getElementById('rightContent');
     const pages = document.querySelectorAll('.config-page');
 
@@ -1837,6 +1908,12 @@
       el.addEventListener('click', () => {
         selectables.forEach(s => s.classList.remove('selected'));
         el.classList.add('selected');
+        if (el.dataset.select === 'indicator') {
+          if (window.chrome && window.chrome.webview) {
+            window.chrome.webview.postMessage('indicator');
+          }
+          return;
+        }
         showPage(el.dataset.select);
       });
     });
