@@ -508,7 +508,8 @@
       overflow: visible;
     }
 
-    .groupbox-block:has(.dropdown.open) {
+    .groupbox-block:has(.dropdown.open),
+    .groupbox-block:has(.color-picker.open) {
       position: relative;
       z-index: 50;
     }
@@ -760,22 +761,154 @@
       text-align: left;
     }
 
-    .input.color-input {
-      width: calc(34px * var(--gb-scale));
-      padding: 2px;
+    .color-picker {
+      position: relative;
+      width: calc(92px * var(--gb-scale));
+      flex-shrink: 0;
+    }
+
+    .color-picker-toggle {
+      display: flex;
+      align-items: center;
+      gap: calc(5px * var(--gb-scale));
+      width: 100%;
+      height: calc(21px * var(--gb-scale));
+      padding: 0 calc(6px * var(--gb-scale));
+      border-radius: calc(5px * var(--gb-scale));
+      background: rgba(4, 8, 11, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+      color: #C7CCD2;
+      font-family: inherit;
+      font-size: calc(9.5px * var(--gb-scale));
+      font-weight: 500;
       cursor: pointer;
-      -webkit-appearance: none;
-      appearance: none;
+      transition: border-color 0.18s ease, background 0.18s ease;
     }
 
-    .input.color-input::-webkit-color-swatch-wrapper {
-      padding: 0;
-    }
+    .color-picker-toggle:hover { border-color: rgba(255, 255, 255, 0.16); }
+    .color-picker.open .color-picker-toggle { border-color: rgba(255, 255, 255, 0.28); background: rgba(10, 14, 19, 0.92); }
 
-    .input.color-input::-webkit-color-swatch {
-      border: none;
+    .color-picker-swatch {
+      width: calc(13px * var(--gb-scale));
+      height: calc(13px * var(--gb-scale));
       border-radius: calc(3px * var(--gb-scale));
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+      flex-shrink: 0;
     }
+
+    .color-picker-hex { letter-spacing: 0.2px; }
+
+    .color-picker-panel {
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      width: calc(152px * var(--gb-scale));
+      padding: calc(8px * var(--gb-scale));
+      background: rgba(4, 8, 11, 0.92);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: calc(7px * var(--gb-scale));
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      gap: calc(7px * var(--gb-scale));
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+      z-index: 100;
+    }
+
+    .color-picker.open .color-picker-panel { opacity: 1; visibility: visible; transform: translateY(0); }
+    .color-picker.open.up .color-picker-panel { top: auto; bottom: calc(100% + 4px); }
+
+    .color-picker-sv {
+      position: relative;
+      width: 100%;
+      height: calc(96px * var(--gb-scale));
+      border-radius: calc(4px * var(--gb-scale));
+      cursor: crosshair;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .color-picker-sv-sat {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, #fff, rgba(255, 255, 255, 0));
+    }
+
+    .color-picker-sv-val {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, #000, rgba(0, 0, 0, 0));
+    }
+
+    .color-picker-sv-dot {
+      position: absolute;
+      width: calc(10px * var(--gb-scale));
+      height: calc(10px * var(--gb-scale));
+      margin: calc(-5px * var(--gb-scale)) 0 0 calc(-5px * var(--gb-scale));
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.4);
+      pointer-events: none;
+    }
+
+    .color-picker-hue {
+      position: relative;
+      width: 100%;
+      height: calc(10px * var(--gb-scale));
+      border-radius: 999px;
+      background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .color-picker-hue-thumb {
+      position: absolute;
+      top: 50%;
+      width: calc(12px * var(--gb-scale));
+      height: calc(12px * var(--gb-scale));
+      margin: calc(-6px * var(--gb-scale)) 0 0 calc(-6px * var(--gb-scale));
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+      pointer-events: none;
+    }
+
+    .color-picker-foot {
+      display: flex;
+      align-items: center;
+      gap: calc(5px * var(--gb-scale));
+    }
+
+    .color-picker-preview {
+      width: calc(18px * var(--gb-scale));
+      height: calc(18px * var(--gb-scale));
+      border-radius: calc(4px * var(--gb-scale));
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+      flex-shrink: 0;
+    }
+
+    .color-picker-input {
+      flex: 1;
+      min-width: 0;
+      height: calc(18px * var(--gb-scale));
+      background: rgba(4, 8, 11, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: calc(4px * var(--gb-scale));
+      color: #C7CCD2;
+      font-family: inherit;
+      font-size: calc(9.5px * var(--gb-scale));
+      font-weight: 500;
+      padding: 0 calc(4px * var(--gb-scale));
+      outline: none;
+    }
+
+    .color-picker-input:focus { border-color: rgba(255, 255, 255, 0.28); }
 
 
     .rect-slider {
@@ -1062,8 +1195,8 @@
           <span class="label">Legit</span>
         </div>
 
-        <div class="submenu" id="legitSubmenu">
-          <div class="submenu-row selectable" data-select="silent" id="silentTab">
+        <div class="submenu open" id="legitSubmenu">
+          <div class="submenu-row selectable selected" data-select="silent" id="silentTab">
             <img class="sub-icon" src="https://img.icons8.com/?size=100&id=GzpxxdqAKZZd&format=png&color=000000" alt="silent aim icon">
             <span class="sub-label">Silent Aim</span>
           </div>
@@ -1129,7 +1262,7 @@
       <div class="hairline"></div>
       <div class="hairline-footer"></div>
 
-      <div class="right-content" id="rightContent">
+      <div class="right-content visible" id="rightContent">
 
         <div class="config-page active" data-page="silent">
           <div class="groupboxes-grid">
@@ -1193,6 +1326,31 @@
                           <div class="dropdown-option" data-value="fov">FOV</div>
                           <div class="dropdown-option selected" data-value="2d">2D</div>
                           <div class="dropdown-option" data-value="3d">3D</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">FOV Color</span>
+                    <div class="row-controls">
+                      <div class="color-picker" data-field="fovColor" data-value="#FFFFFF">
+                        <button class="color-picker-toggle" type="button">
+                          <span class="color-picker-swatch"></span>
+                          <span class="color-picker-hex">#FFFFFF</span>
+                        </button>
+                        <div class="color-picker-panel">
+                          <div class="color-picker-sv">
+                            <div class="color-picker-sv-sat"></div>
+                            <div class="color-picker-sv-val"></div>
+                            <div class="color-picker-sv-dot"></div>
+                          </div>
+                          <div class="color-picker-hue">
+                            <div class="color-picker-hue-thumb"></div>
+                          </div>
+                          <div class="color-picker-foot">
+                            <span class="color-picker-preview"></span>
+                            <input class="color-picker-input" type="text" maxlength="7" spellcheck="false" value="#FFFFFF">
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -1513,6 +1671,31 @@
                       </div>
                     </div>
                   </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">FOV Color</span>
+                    <div class="row-controls">
+                      <div class="color-picker" data-field="fovColor" data-value="#FFFFFF">
+                        <button class="color-picker-toggle" type="button">
+                          <span class="color-picker-swatch"></span>
+                          <span class="color-picker-hex">#FFFFFF</span>
+                        </button>
+                        <div class="color-picker-panel">
+                          <div class="color-picker-sv">
+                            <div class="color-picker-sv-sat"></div>
+                            <div class="color-picker-sv-val"></div>
+                            <div class="color-picker-sv-dot"></div>
+                          </div>
+                          <div class="color-picker-hue">
+                            <div class="color-picker-hue-thumb"></div>
+                          </div>
+                          <div class="color-picker-foot">
+                            <span class="color-picker-preview"></span>
+                            <input class="color-picker-input" type="text" maxlength="7" spellcheck="false" value="#FFFFFF">
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1648,6 +1831,31 @@
                           <div class="dropdown-option selected" data-value="fov">FOV</div>
                           <div class="dropdown-option" data-value="2d">2D</div>
                           <div class="dropdown-option" data-value="3d">3D</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">FOV Color</span>
+                    <div class="row-controls">
+                      <div class="color-picker" data-field="fovColor" data-value="#FFFFFF">
+                        <button class="color-picker-toggle" type="button">
+                          <span class="color-picker-swatch"></span>
+                          <span class="color-picker-hex">#FFFFFF</span>
+                        </button>
+                        <div class="color-picker-panel">
+                          <div class="color-picker-sv">
+                            <div class="color-picker-sv-sat"></div>
+                            <div class="color-picker-sv-val"></div>
+                            <div class="color-picker-sv-dot"></div>
+                          </div>
+                          <div class="color-picker-hue">
+                            <div class="color-picker-hue-thumb"></div>
+                          </div>
+                          <div class="color-picker-foot">
+                            <span class="color-picker-preview"></span>
+                            <input class="color-picker-input" type="text" maxlength="7" spellcheck="false" value="#FFFFFF">
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -1903,7 +2111,26 @@
                   <div class="groupbox-row">
                     <span class="row-label">Text Color</span>
                     <div class="row-controls">
-                      <input class="input color-input" type="color" value="#ffffff" data-field="textColor">
+                      <div class="color-picker" data-field="textColor" data-value="#FFFFFF">
+                        <button class="color-picker-toggle" type="button">
+                          <span class="color-picker-swatch"></span>
+                          <span class="color-picker-hex">#FFFFFF</span>
+                        </button>
+                        <div class="color-picker-panel">
+                          <div class="color-picker-sv">
+                            <div class="color-picker-sv-sat"></div>
+                            <div class="color-picker-sv-val"></div>
+                            <div class="color-picker-sv-dot"></div>
+                          </div>
+                          <div class="color-picker-hue">
+                            <div class="color-picker-hue-thumb"></div>
+                          </div>
+                          <div class="color-picker-foot">
+                            <span class="color-picker-preview"></span>
+                            <input class="color-picker-input" type="text" maxlength="7" spellcheck="false" value="#FFFFFF">
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                   <div class="groupbox-row">
@@ -2026,6 +2253,7 @@
         showPage(el.dataset.select);
       });
     });
+    showPage('silent');
 
     const pageBranches = {
       silent: ['silentAim'],
@@ -2087,11 +2315,12 @@
         if (el.type === 'number') {
           const n = parseFloat(el.value);
           if (!isNaN(n)) out[el.dataset.field] = n;
-        } else if (el.type === 'color') {
-          out[el.dataset.field] = el.value.toUpperCase();
         } else {
           out[el.dataset.field] = el.value;
         }
+      });
+      page.querySelectorAll('.color-picker[data-field]').forEach(el => {
+        out[el.dataset.field] = el.dataset.value;
       });
       const kb = page.querySelector('.keybind-btn[data-keybind-btn="keybind"]');
       if (kb && kb.dataset.keybind) out.keybind = kb.dataset.keybind;
@@ -2125,12 +2354,11 @@
       page.querySelectorAll('input.input[data-field]').forEach(el => {
         const f = el.dataset.field;
         if (!(f in values)) return;
-        if (el.type === 'color') {
-          const c = String(values[f]);
-          if (/^#[0-9a-fA-F]{6}$/.test(c)) el.value = c.toLowerCase();
-        } else {
-          el.value = values[f];
-        }
+        el.value = values[f];
+      });
+      page.querySelectorAll('.color-picker[data-field]').forEach(el => {
+        const f = el.dataset.field;
+        if (f in values && typeof el.setValue === 'function') el.setValue(values[f]);
       });
       const kb = page.querySelector('.keybind-btn[data-keybind-btn="keybind"]');
       if (kb && typeof values.keybind === 'string' && values.keybind) {
@@ -2147,7 +2375,15 @@
       });
     }
 
+    let pushing = false;
+    let pushAgain = false;
+
     function pushConfig() {
+      if (pushing) {
+        pushAgain = true;
+        return;
+      }
+      pushing = true;
       const config = JSON.parse(JSON.stringify(serverConfig || {}));
       document.querySelectorAll('.config-page').forEach(page => {
         const path = pageBranches[page.dataset.page];
@@ -2159,13 +2395,178 @@
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(config)
-      }).then(r => { if (r.ok) serverConfig = config; }).catch(() => {});
+      }).then(r => { if (r.ok) serverConfig = config; }).catch(() => {}).then(() => {
+        pushing = false;
+        if (pushAgain) {
+          pushAgain = false;
+          pushConfig();
+        }
+      });
     }
 
     function scheduleSave() {
       clearTimeout(saveTimer);
-      saveTimer = setTimeout(pushConfig, 250);
+      saveTimer = setTimeout(pushConfig, 100);
     }
+
+    function saveNow() {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+      pushConfig();
+    }
+
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+
+    function hsvToRgb(h, s, v) {
+      const c = v * s;
+      const hp = ((((h % 360) + 360) % 360) / 60);
+      const x = c * (1 - Math.abs(hp % 2 - 1));
+      let r = 0, g = 0, b = 0;
+      if (hp < 1) { r = c; g = x; }
+      else if (hp < 2) { r = x; g = c; }
+      else if (hp < 3) { g = c; b = x; }
+      else if (hp < 4) { g = x; b = c; }
+      else if (hp < 5) { r = x; b = c; }
+      else { r = c; b = x; }
+      const m = v - c;
+      return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+    }
+
+    function rgbToHsv(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const d = max - min;
+      let h = 0;
+      if (d > 0) {
+        if (max === r) h = 60 * (((g - b) / d) % 6);
+        else if (max === g) h = 60 * ((b - r) / d + 2);
+        else h = 60 * ((r - g) / d + 4);
+      }
+      h = ((h % 360) + 360) % 360;
+      return [h, max === 0 ? 0 : d / max, max];
+    }
+
+    function rgbToHex(r, g, b) {
+      const p = n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
+      return ('#' + p(r) + p(g) + p(b)).toUpperCase();
+    }
+
+    function parseHexColor(value) {
+      const m = /^#?([0-9a-fA-F]{6})$/.exec(String(value || '').trim());
+      if (!m) return null;
+      const n = parseInt(m[1], 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    document.querySelectorAll('.color-picker').forEach(cp => {
+      const toggle = cp.querySelector('.color-picker-toggle');
+      const swatch = cp.querySelector('.color-picker-swatch');
+      const hexLabel = cp.querySelector('.color-picker-hex');
+      const panel = cp.querySelector('.color-picker-panel');
+      const sv = cp.querySelector('.color-picker-sv');
+      const dot = cp.querySelector('.color-picker-sv-dot');
+      const hue = cp.querySelector('.color-picker-hue');
+      const hueThumb = cp.querySelector('.color-picker-hue-thumb');
+      const preview = cp.querySelector('.color-picker-preview');
+      const hexInput = cp.querySelector('.color-picker-input');
+      let h = 0, s = 0, v = 1;
+
+      function paint() {
+        const rgb = hsvToRgb(h, s, v);
+        const hex = rgbToHex(rgb[0], rgb[1], rgb[2]);
+        cp.dataset.value = hex;
+        swatch.style.backgroundColor = hex;
+        preview.style.backgroundColor = hex;
+        hexLabel.textContent = hex;
+        if (document.activeElement !== hexInput) hexInput.value = hex;
+        sv.style.backgroundColor = 'hsl(' + Math.round(h) + ', 100%, 50%)';
+        dot.style.left = (s * 100) + '%';
+        dot.style.top = ((1 - v) * 100) + '%';
+        hueThumb.style.left = (h / 360 * 100) + '%';
+      }
+
+      cp.setValue = function (value) {
+        const rgb = parseHexColor(value);
+        if (!rgb) return;
+        const hsv = rgbToHsv(rgb[0], rgb[1], rgb[2]);
+        h = hsv[0]; s = hsv[1]; v = hsv[2];
+        paint();
+      };
+
+      cp.setValue(cp.dataset.value || '#FFFFFF');
+
+      toggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = cp.classList.contains('open');
+        document.querySelectorAll('.color-picker.open').forEach(p => p.classList.remove('open'));
+        if (!isOpen) {
+          cp.classList.add('open');
+          const rect = cp.getBoundingClientRect();
+          const panelH = panel.offsetHeight + 8;
+          cp.classList.toggle('up', rect.bottom + panelH > window.innerHeight - 8);
+        }
+      });
+
+      panel.addEventListener('click', (e) => e.stopPropagation());
+
+      function updateSv(e) {
+        const rect = sv.getBoundingClientRect();
+        s = clamp01((e.clientX - rect.left) / rect.width);
+        v = 1 - clamp01((e.clientY - rect.top) / rect.height);
+        paint();
+      }
+
+      function updateHue(e) {
+        const rect = hue.getBoundingClientRect();
+        h = clamp01((e.clientX - rect.left) / rect.width) * 360;
+        paint();
+      }
+
+      sv.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        updateSv(e);
+        scheduleSave();
+        function onMove(ev) { updateSv(ev); scheduleSave(); }
+        function onUp() {
+          document.removeEventListener('mousemove', onMove);
+          document.removeEventListener('mouseup', onUp);
+          if (cp.closest('.config-page')) saveNow();
+        }
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+      });
+
+      hue.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        updateHue(e);
+        scheduleSave();
+        function onMove(ev) { updateHue(ev); scheduleSave(); }
+        function onUp() {
+          document.removeEventListener('mousemove', onMove);
+          document.removeEventListener('mouseup', onUp);
+          if (cp.closest('.config-page')) saveNow();
+        }
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+      });
+
+      hexInput.addEventListener('input', () => {
+        const rgb = parseHexColor(hexInput.value);
+        if (!rgb) return;
+        const hsv = rgbToHsv(rgb[0], rgb[1], rgb[2]);
+        h = hsv[0]; s = hsv[1]; v = hsv[2];
+        paint();
+        scheduleSave();
+      });
+
+      hexInput.addEventListener('blur', () => {
+        hexInput.value = cp.dataset.value;
+        if (cp.closest('.config-page')) saveNow();
+      });
+    });
 
     async function loadConfig() {
       try {
@@ -2186,7 +2587,7 @@
       const flip = () => {
         sw.classList.toggle('on');
         sw.setAttribute('aria-checked', sw.classList.contains('on'));
-        if (sw.closest('.config-page')) scheduleSave();
+        if (sw.closest('.config-page')) saveNow();
       };
       sw.addEventListener('click', flip);
       sw.addEventListener('keydown', (e) => {
@@ -2206,6 +2607,7 @@
         e.stopPropagation();
         const isOpen = dd.classList.contains('open');
         document.querySelectorAll('.dropdown.open').forEach(d => d.classList.remove('open'));
+        document.querySelectorAll('.color-picker.open').forEach(p => p.classList.remove('open'));
         if (!isOpen) dd.classList.add('open');
       });
 
@@ -2217,13 +2619,14 @@
           valueEl.textContent = opt.textContent;
           dd.dataset.value = opt.dataset.value;
           dd.classList.remove('open');
-          if (dd.closest('.config-page')) scheduleSave();
+          if (dd.closest('.config-page')) saveNow();
         });
       });
     });
 
     document.addEventListener('click', () => {
       document.querySelectorAll('.dropdown.open').forEach(d => d.classList.remove('open'));
+      document.querySelectorAll('.color-picker.open').forEach(p => p.classList.remove('open'));
     });
 
     document.querySelectorAll('.rect-slider').forEach(rs => {
@@ -2262,7 +2665,7 @@
         function onUp() {
           document.removeEventListener('mousemove', onMove);
           document.removeEventListener('mouseup', onUp);
-          if (rs.closest('.config-page')) scheduleSave();
+          if (rs.closest('.config-page')) saveNow();
         }
         document.addEventListener('mousemove', onMove);
         document.addEventListener('mouseup', onUp);
@@ -2288,7 +2691,7 @@
       activeKeybindBtn.dataset.keybind = e.key.toLowerCase();
       activeKeybindBtn.textContent = e.key === ' ' ? 'Space' : e.key.toUpperCase();
       stopListening();
-      if (activeKeybindBtn.closest('.config-page')) scheduleSave();
+      if (activeKeybindBtn.closest('.config-page')) saveNow();
     }
 
     function onKeybindMouse(e) {
@@ -2301,7 +2704,7 @@
       else if (e.button === 2) { activeKeybindBtn.dataset.keybind = 'rbutton'; activeKeybindBtn.textContent = 'RButton'; }
       const changed = activeKeybindBtn;
       stopListening();
-      if (changed.closest('.config-page')) scheduleSave();
+      if (changed.closest('.config-page')) saveNow();
     }
 
     document.querySelectorAll('.keybind-btn').forEach(btn => {
