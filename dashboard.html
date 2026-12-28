@@ -2449,6 +2449,7 @@
 
     let pushing = false;
     let pushAgain = false;
+    let pushFails = 0;
 
     function pushConfig() {
       if (pushing) {
@@ -2472,7 +2473,22 @@
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(config)
-      }).then(r => { if (r.ok) serverConfig = config; }).catch(() => {}).then(() => {
+      }).then(r => {
+        if (r.ok) {
+          serverConfig = config;
+          pushFails = 0;
+          return;
+        }
+        if (pushFails < 5) {
+          pushFails++;
+          setTimeout(pushConfig, 800);
+        }
+      }).catch(() => {
+        if (pushFails < 5) {
+          pushFails++;
+          setTimeout(pushConfig, 800);
+        }
+      }).then(() => {
         pushing = false;
         if (pushAgain) {
           pushAgain = false;
@@ -2648,6 +2664,7 @@
     async function loadConfig() {
       try {
         const res = await fetch('/api/config', { credentials: 'include' });
+        if (!res.ok) return;
         const data = await res.json();
         if (data && typeof data === 'object' && !Array.isArray(data)) {
           serverConfig = data;
