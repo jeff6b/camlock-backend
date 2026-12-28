@@ -296,6 +296,30 @@ def _require_license(cur, request: Request) -> str:
         raise HTTPException(status_code=403, detail="License expired")
     return lic_key
 
+def _settings_key(cur, lic_key: str) -> str:
+    cur.execute("SELECT discord_id FROM licenses WHERE license_key=%s", (lic_key,))
+    row = cur.fetchone()
+    if row and row[0] and str(row[0]).strip():
+        return f"discord:{row[0]}"
+    return lic_key
+
+def _load_settings(cur, lic_key: str):
+    key = _settings_key(cur, lic_key)
+    cur.execute("SELECT config FROM settings WHERE key=%s", (key,))
+    row = cur.fetchone()
+    if not row and key != lic_key:
+        cur.execute("SELECT config FROM settings WHERE key=%s", (lic_key,))
+        row = cur.fetchone()
+    return row
+
+def _save_settings(cur, lic_key: str, config_obj):
+    key = _settings_key(cur, lic_key)
+    cur.execute(
+        """INSERT INTO settings (key, config) VALUES (%s, %s)
+           ON CONFLICT (key) DO UPDATE SET config = EXCLUDED.config""",
+        (key, json.dumps(config_obj)),
+    )
+
 def _check_bot_auth(request: Request):
     auth = request.headers.get("x-bot-secret", "")
     if not auth or auth != BOT_SHARED_SECRET:
@@ -520,8 +544,7 @@ async def get_config(request: Request):
     cur = db.cursor()
     try:
         lic_key = _require_license(cur, request)
-        cur.execute("SELECT config FROM settings WHERE key=%s", (lic_key,))
-        row = cur.fetchone()
+        row = _load_settings(cur, lic_key)
         db.close()
         if not row:
             return {}
@@ -545,11 +568,7 @@ async def set_config(request: Request, data: dict):
     cur = db.cursor()
     try:
         lic_key = _require_license(cur, request)
-        cur.execute(
-            """INSERT INTO settings (key, config) VALUES (%s, %s)
-               ON CONFLICT (key) DO UPDATE SET config = EXCLUDED.config""",
-            (lic_key, json.dumps(data)),
-        )
+        _save_settings(cur, lic_key, data)
         db.commit()
         db.close()
         return {"status": "ok"}
@@ -816,8 +835,7 @@ async def get_client_config(data: dict):
             db.close()
             raise HTTPException(status_code=401, detail="Not authenticated")
         lic_key = result[0]
-        cur.execute("SELECT config FROM settings WHERE key=%s", (lic_key,))
-        cfg = cur.fetchone()
+        cfg = _load_settings(cur, lic_key)
         db.close()
         if not cfg:
             return {}
@@ -852,11 +870,7 @@ async def client_config_save(data: dict):
             db.close()
             raise HTTPException(status_code=401, detail="Not authenticated")
         lic_key = result[0]
-        cur.execute(
-            """INSERT INTO settings (key, config) VALUES (%s, %s)
-               ON CONFLICT (key) DO UPDATE SET config = EXCLUDED.config""",
-            (lic_key, json.dumps(config)),
-        )
+        _save_settings(cur, lic_key, config)
         db.commit()
         db.close()
         return {"success": True}
@@ -1162,6 +1176,8 @@ async def bot_delete_account(request: Request, data: _BotDiscReq):
         cur.execute("DELETE FROM licenses WHERE license_key=%s", (lic_key,))
         cur.execute("DELETE FROM redeem_tokens WHERE discord_id=%s", (data.discord_id,))
         cur.execute("DELETE FROM settings WHERE key=%s", (lic_key,))
+        if data.discord_id:
+            cur.execute("DELETE FROM settings WHERE key=%s", (f"discord:{data.discord_id}",))
         cur.execute("DELETE FROM saved_configs WHERE license_key=%s", (lic_key,))
         cur.execute("DELETE FROM login_sessions WHERE license_key=%s", (lic_key,))
         cur.execute("DELETE FROM clients WHERE license_key=%s", (lic_key,))
@@ -1230,7 +1246,9 @@ async def bot_lookup(request: Request, discord_id: str):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-
+# ---------------------------------------------------------------------------
+# HTML routes
+# ---------------------------------------------------------------------------
 
 _NOT_FOUND_HTML = (
     "<!DOCTYPE html><html><body style='background:#0a0a0c;margin:0;"
