@@ -571,18 +571,6 @@
       align-items: center;
     }
 
-    .groupbox-title::before {
-      content: "";
-      width: 5px;
-      height: 5px;
-      margin-right: 7px;
-      border-radius: 1px;
-      background: rgba(255, 255, 255, 0.24);
-      transform: rotate(45deg);
-      flex-shrink: 0;
-    }
-
-
     .groupbox {
       display: flex;
       flex-direction: column;
@@ -2105,6 +2093,36 @@
                   </div>
                 </div>
               </div>
+
+              <div class="groupbox-block">
+                <div class="groupbox-title">Checks</div>
+                <div class="groupbox">
+                  <div class="groupbox-row">
+                    <span class="row-label">Death Check</span>
+                    <div class="row-controls">
+                      <div class="switch on" data-field="deathcheck" role="switch" aria-checked="true" tabindex="0"></div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Self Death Check</span>
+                    <div class="row-controls">
+                      <div class="switch on" data-field="selfDeath" role="switch" aria-checked="true" tabindex="0"></div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Knife Check</span>
+                    <div class="row-controls">
+                      <div class="switch" data-field="knifeCheck" role="switch" aria-checked="false" tabindex="0"></div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Wall Check</span>
+                    <div class="row-controls">
+                      <div class="switch on" data-field="wallcheck" role="switch" aria-checked="true" tabindex="0"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <div class="groupbox-col">
@@ -2216,9 +2234,17 @@
                   <div class="groupbox-row">
                     <span class="row-label">Bezier</span>
                     <div class="row-controls">
-                      <div class="rect-slider" data-field="bezier" data-min="0" data-max="100" data-value="0">
-                        <div class="rect-slider-fill" style="width: 0%"></div>
-                        <span class="rect-slider-val">0</span>
+                      <div class="dropdown" data-field="bezier" data-value="none">
+                        <button class="dropdown-toggle" type="button">
+                          <span class="dropdown-value">None</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                          <div class="dropdown-option selected" data-value="none">None</div>
+                          <div class="dropdown-option" data-value="arc">Arc</div>
+                          <div class="dropdown-option" data-value="curve">Curve</div>
+                          <div class="dropdown-option" data-value="spiral">Spiral</div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -2229,9 +2255,18 @@
                     </div>
                   </div>
                   <div class="groupbox-row">
-                    <span class="row-label">Speed Ramp</span>
+                    <span class="row-label">Speed Ramp X</span>
                     <div class="row-controls">
-                      <div class="rect-slider" data-field="speedRamp" data-min="0" data-max="100" data-value="0">
+                      <div class="rect-slider" data-field="speedRampX" data-min="0" data-max="100" data-value="0">
+                        <div class="rect-slider-fill" style="width: 0%"></div>
+                        <span class="rect-slider-val">0</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Speed Ramp Y</span>
+                    <div class="row-controls">
+                      <div class="rect-slider" data-field="speedRampY" data-min="0" data-max="100" data-value="0">
                         <div class="rect-slider-fill" style="width: 0%"></div>
                         <span class="rect-slider-val">0</span>
                       </div>
@@ -2244,38 +2279,6 @@
                         <div class="rect-slider-fill" style="width: 0%"></div>
                         <span class="rect-slider-val">0</span>
                       </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="groupbox-col">
-              <div class="groupbox-block">
-                <div class="groupbox-title">Checks</div>
-                <div class="groupbox">
-                  <div class="groupbox-row">
-                    <span class="row-label">Death Check</span>
-                    <div class="row-controls">
-                      <div class="switch on" data-field="deathcheck" role="switch" aria-checked="true" tabindex="0"></div>
-                    </div>
-                  </div>
-                  <div class="groupbox-row">
-                    <span class="row-label">Self Death Check</span>
-                    <div class="row-controls">
-                      <div class="switch on" data-field="selfDeath" role="switch" aria-checked="true" tabindex="0"></div>
-                    </div>
-                  </div>
-                  <div class="groupbox-row">
-                    <span class="row-label">Knife Check</span>
-                    <div class="row-controls">
-                      <div class="switch" data-field="knifeCheck" role="switch" aria-checked="false" tabindex="0"></div>
-                    </div>
-                  </div>
-                  <div class="groupbox-row">
-                    <span class="row-label">Wall Check</span>
-                    <div class="row-controls">
-                      <div class="switch on" data-field="wallcheck" role="switch" aria-checked="true" tabindex="0"></div>
                     </div>
                   </div>
                 </div>
@@ -2445,9 +2448,7 @@
                   </div>
                 </div>
               </div>
-            </div>
 
-            <div class="groupbox-col">
               <div class="groupbox-block">
                 <div class="groupbox-title">Checks</div>
                 <div class="groupbox">
@@ -2624,9 +2625,7 @@
                   </div>
                 </div>
               </div>
-            </div>
 
-            <div class="groupbox-col">
               <div class="groupbox-block">
                 <div class="groupbox-title">Checks</div>
                 <div class="groupbox">
