@@ -58,6 +58,14 @@
       overflow: visible;
     }
 
+    .glass-right::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(120% 75% at 88% -12%, rgba(130, 150, 180, 0.07), transparent 55%);
+    }
+
     .hairline {
       position: absolute;
       top: 64px;
@@ -172,11 +180,11 @@
     }
     .menu-row.legit { margin-top: 12px; }
 
-    .menu-header.secondary + .menu-row { margin-top: 14px; }
+    .menu-header.secondary + .menu-row { margin-top: 12px; }
     .menu-header.secondary + .menu-row + .menu-row { margin-top: 12px; }
 
     .menu-row.world-row {
-      margin-top: 20px;
+      margin-top: 12px;
       cursor: default;
       pointer-events: none;
     }
@@ -245,7 +253,15 @@
     .submenu.open .submenu-row:nth-child(3) { transition-delay: 0.15s; opacity: 1; transform: translateX(0); }
     .submenu.open .submenu-row:nth-child(4) { transition-delay: 0.20s; opacity: 1; transform: translateX(0); }
 
-    .submenu-row:hover { background: rgba(255, 255, 255, 0.035); }
+    .submenu-row:hover { background: rgba(255, 255, 255, 0.04); }
+
+    .menu-row:hover .label,
+    .submenu-row:hover .sub-label { color: #E6E9EE; }
+
+    .menu-row:hover .icon,
+    .submenu-row:hover .sub-icon {
+      filter: brightness(0) saturate(100%) invert(90%) sepia(5%) saturate(250%) hue-rotate(185deg) brightness(101%) contrast(90%);
+    }
 
     .submenu-row .sub-label {
       font-size: 14px;
@@ -258,9 +274,13 @@
 
     .menu-row.selected,
     .submenu-row.selected {
-      background: rgba(255, 255, 255, 0.045);
+      background: rgba(255, 255, 255, 0.05);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.055);
       border-radius: 6px;
     }
+
+    .menu-row.selected .label,
+    .submenu-row.selected .sub-label { color: #F0F2F5; }
 
     .menu-row.selected .icon,
     .submenu-row.selected .sub-icon {
@@ -547,6 +567,19 @@
       padding-left: 2px;
       line-height: 1;
       margin-bottom: calc(4px * var(--gb-scale));
+      display: flex;
+      align-items: center;
+    }
+
+    .groupbox-title::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      margin-right: 7px;
+      border-radius: 1px;
+      background: rgba(255, 255, 255, 0.24);
+      transform: rotate(45deg);
+      flex-shrink: 0;
     }
 
 
@@ -554,7 +587,9 @@
       display: flex;
       flex-direction: column;
       border-radius: calc(7px * var(--gb-scale));
-      background: rgba(8, 11, 15, 0.55);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.028), rgba(255, 255, 255, 0) 42%),
+        rgba(8, 11, 15, 0.55);
       backdrop-filter: blur(14px) saturate(140%);
       -webkit-backdrop-filter: blur(14px) saturate(140%);
       box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.075);
@@ -569,7 +604,14 @@
       height: calc(29px * var(--gb-scale));
       padding: 0 calc(9px * var(--gb-scale));
       overflow: visible;
+      transition: background 0.15s ease;
     }
+
+    .groupbox-row:hover { background: rgba(255, 255, 255, 0.024); }
+    .groupbox-row:first-child { border-radius: calc(7px * var(--gb-scale)) calc(7px * var(--gb-scale)) 0 0; }
+    .groupbox-row:last-child { border-radius: 0 0 calc(7px * var(--gb-scale)) calc(7px * var(--gb-scale)); }
+    .groupbox-row:only-child { border-radius: calc(7px * var(--gb-scale)); }
+    .groupbox-row:hover .row-label { color: #D2D6DD; }
 
     .groupbox-row + .groupbox-row {
       border-top: 1px solid rgba(255, 255, 255, 0.045);
@@ -753,6 +795,8 @@
 
     .dropdown-option:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
     .dropdown-option.selected { background: rgba(255, 255, 255, 0.12); color: #fff; }
+    .dropdown-menu::-webkit-scrollbar { width: 4px; }
+    .dropdown-menu::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
 
 
     .input {
@@ -1309,46 +1353,42 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(3, 5, 8, 0.42);
-      backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
+      background: rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
       opacity: 0;
       visibility: hidden;
-      transition: opacity 0.24s ease, visibility 0.24s ease;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
     }
     .cm-modal.open { opacity: 1; visibility: visible; }
     .cm-dialog {
-      width: min(420px, 86vw);
-      padding: 22px 22px 18px;
+      width: min(340px, 80vw);
+      padding: 22px 20px;
       border-radius: 16px;
-      background: rgba(10, 14, 20, 0.58);
-      backdrop-filter: blur(26px) saturate(150%);
-      -webkit-backdrop-filter: blur(26px) saturate(150%);
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      background: rgba(4, 8, 11, 0.78);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06);
       transform: translateY(10px) scale(0.97);
       opacity: 0;
       transition: transform 0.28s cubic-bezier(.2,.8,.3,1), opacity 0.24s ease;
       display: flex;
       flex-direction: column;
       gap: 14px;
+      color: #AEB2BA;
     }
     .cm-modal.open .cm-dialog { transform: translateY(0) scale(1); opacity: 1; }
-    .cm-dialog-head {
+    .cm-dialog-headmeta {
       display: flex;
       flex-direction: column;
-      gap: 5px;
-    }
-    .cm-dialog-title {
-      font-size: 15px;
-      font-weight: 600;
-      color: #eceef2;
-      letter-spacing: 0.2px;
-      line-height: 1.1;
+      gap: 4px;
+      min-width: 0;
     }
     .cm-dialog-sub {
-      font-size: 11.5px;
-      color: #7c8190;
-      letter-spacing: 0.1px;
+      font-size: 11px;
+      font-weight: 400;
+      color: rgba(140, 146, 150, 0.65);
+      letter-spacing: 0.3px;
       line-height: 1.35;
     }
     .cm-field {
@@ -1357,16 +1397,25 @@
       gap: 6px;
     }
     .cm-label {
-      font-size: 10.5px;
-      font-weight: 600;
-      color: #7c8190;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
+      font-size: 11px;
+      font-weight: 400;
+      color: rgba(140, 146, 150, 0.65);
+      letter-spacing: 0.3px;
     }
     .cm-dialog .misc-input {
       width: 100%;
-      height: 34px;
+      height: auto;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.38);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+      color: rgba(230, 232, 236, 0.92);
+      font-size: 13px;
       box-sizing: border-box;
+    }
+    .cm-dialog .misc-input::placeholder { color: rgba(140, 146, 150, 0.45); }
+    .cm-dialog .misc-input:focus {
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2), 0 0 0 3px rgba(255, 255, 255, 0.04);
     }
     .cm-dialog-foot {
       display: flex;
@@ -1375,7 +1424,7 @@
       gap: 8px;
       margin-top: 2px;
     }
-    .cm-dialog .misc-note { margin-top: -4px; }
+    .cm-dialog .misc-note { margin-top: -4px; min-height: 0; }
 
     .cm-grid {
       display: grid;
@@ -1967,9 +2016,7 @@
                   </div>
                 </div>
               </div>
-            </div>
 
-            <div class="groupbox-col">
               <div class="groupbox-block">
                 <div class="groupbox-title">Checks</div>
                 <div class="groupbox">
@@ -2114,6 +2161,88 @@
                           <div class="dropdown-option selected" data-value="firstperson">Firstperson</div>
                           <div class="dropdown-option" data-value="thirdperson">Thirdperson</div>
                         </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="groupbox-block">
+                <div class="groupbox-title">Movement</div>
+                <div class="groupbox">
+                  <div class="groupbox-row">
+                    <span class="row-label">Mouse Blend</span>
+                    <div class="row-controls">
+                      <div class="rect-slider" data-field="mouseBlend" data-min="0" data-max="100" data-value="100">
+                        <div class="rect-slider-fill" style="width: 100%"></div>
+                        <span class="rect-slider-val">100</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Easing</span>
+                    <div class="row-controls">
+                      <div class="dropdown" data-field="easing" data-value="linear">
+                        <button class="dropdown-toggle" type="button">
+                          <span class="dropdown-value">Linear</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                          <div class="dropdown-option selected" data-value="linear">Linear</div>
+                          <div class="dropdown-option" data-value="easein">Ease In</div>
+                          <div class="dropdown-option" data-value="easeout">Ease Out</div>
+                          <div class="dropdown-option" data-value="easeinout">Ease In Out</div>
+                          <div class="dropdown-option" data-value="expo">Expo</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Direction</span>
+                    <div class="row-controls">
+                      <div class="dropdown" data-field="direction" data-value="straight">
+                        <button class="dropdown-toggle" type="button">
+                          <span class="dropdown-value">Straight</span>
+                          <span class="dropdown-arrow"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                          <div class="dropdown-option selected" data-value="straight">Straight</div>
+                          <div class="dropdown-option" data-value="left">Left</div>
+                          <div class="dropdown-option" data-value="right">Right</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Bezier</span>
+                    <div class="row-controls">
+                      <div class="rect-slider" data-field="bezier" data-min="0" data-max="100" data-value="0">
+                        <div class="rect-slider-fill" style="width: 0%"></div>
+                        <span class="rect-slider-val">0</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Deadzone</span>
+                    <div class="row-controls">
+                      <input class="input" type="number" min="0" max="50" step="0.5" value="0" data-field="deadzone">
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Speed Ramp</span>
+                    <div class="row-controls">
+                      <div class="rect-slider" data-field="speedRamp" data-min="0" data-max="100" data-value="0">
+                        <div class="rect-slider-fill" style="width: 0%"></div>
+                        <span class="rect-slider-val">0</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="groupbox-row">
+                    <span class="row-label">Stabilizer</span>
+                    <div class="row-controls">
+                      <div class="rect-slider" data-field="stabilizer" data-min="0" data-max="100" data-value="0">
+                        <div class="rect-slider-fill" style="width: 0%"></div>
+                        <span class="rect-slider-val">0</span>
                       </div>
                     </div>
                   </div>
@@ -2475,6 +2604,21 @@
                           <div class="dropdown-option selected" data-value="firstperson">Firstperson</div>
                           <div class="dropdown-option" data-value="thirdperson">Thirdperson</div>
                         </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="groupbox-block">
+                <div class="groupbox-title">Blending</div>
+                <div class="groupbox">
+                  <div class="groupbox-row">
+                    <span class="row-label">Mouse Blend</span>
+                    <div class="row-controls">
+                      <div class="rect-slider" data-field="mouseBlend" data-min="0" data-max="100" data-value="0">
+                        <div class="rect-slider-fill" style="width: 0%"></div>
+                        <span class="rect-slider-val">0</span>
                       </div>
                     </div>
                   </div>
@@ -3164,10 +3308,13 @@
   </div>
 
   <div class="cm-modal" id="cmModal">
-    <div class="cm-dialog" role="dialog" aria-modal="true" aria-label="Upload Config">
-      <div class="cm-dialog-head">
-        <span class="cm-dialog-title">Upload Config</span>
-        <span class="cm-dialog-sub">Shares your current settings so anyone can load them</span>
+    <div class="popup cm-dialog" role="dialog" aria-modal="true" aria-label="Upload Config">
+      <div class="popup-header">
+        <img class="popup-avatar" src="https://cdn.discordapp.com/avatars/1437736477227221033/77080b87d6776419188021d1a1a030f2.webp?size=1024" alt="avatar">
+        <div class="cm-dialog-headmeta">
+          <span class="popup-title">Upload Config</span>
+          <span class="cm-dialog-sub">Shares your current settings so anyone can load them</span>
+        </div>
       </div>
       <div class="cm-field">
         <span class="cm-label">Name</span>
